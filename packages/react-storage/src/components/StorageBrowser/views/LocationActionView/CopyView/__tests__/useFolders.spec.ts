@@ -289,6 +289,29 @@ describe('useFolders', () => {
       expect(mockHandleList).not.toHaveBeenCalled();
     });
 
+    it('returns to page 1 after selecting a folder', () => {
+      mockFolders(manyFolders, undefined);
+
+      const { result } = renderHook(() =>
+        useFolders({
+          destination: location,
+          setDestination: mockSetDestination,
+        })
+      );
+
+      act(() => {
+        result.current.onPaginate(2);
+      });
+
+      expect(result.current.page).toBe(2);
+
+      act(() => {
+        result.current.onSelectFolder(manyFolders[pageSize].id, 'folder-100/');
+      });
+
+      expect(result.current.page).toBe(1);
+    });
+
     it('is `false` when all folders fit on the current page and there is no `nextToken`', () => {
       mockFolders(manyFolders.slice(0, pageSize), undefined);
 

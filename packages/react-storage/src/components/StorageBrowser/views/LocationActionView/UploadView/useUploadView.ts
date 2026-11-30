@@ -97,7 +97,8 @@ export const useUploadView = (
     tasks: pageTasks,
     page: currentPage,
     hasNextPage: hasMoreLoadedItems,
-    highestPageVisited: Math.ceil(items.length / pageSize),
+    // count `tasks`, the list `pageTasks` is cut from, like `hasNextPage`
+    highestPageVisited: Math.ceil(tasks.length / pageSize),
     onActionCancel,
     onActionExit,
     onActionStart,

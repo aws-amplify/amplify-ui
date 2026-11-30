@@ -87,6 +87,8 @@ export const useFolders = ({
       return;
     }
 
+    // start the new folder on page 1, not the page of the previous folder
+    handleReset();
     resetSearch();
     setDestination({
       current: { ...current, id },
