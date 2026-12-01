@@ -116,7 +116,7 @@
     "**/@aws-amplify/ui-svelte/vite": "^8.0.12",
     "**/@aws-amplify/ui-svelte-example/vite": "^8.0.12",
     "vite": "^6.4.3",
-    "cross-spawn": "7.0.5",
+    "cross-spawn": "^7.1.2",
     "on-headers": "^1.1.0",
     "qs": "^6.16.0",
     "esbuild": "^0.25.0",
