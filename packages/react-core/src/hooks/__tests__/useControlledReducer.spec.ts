@@ -17,6 +17,12 @@ const reducer = (_: State, action: Action): State => {
   }
 };
 
+// returns the current `state` when `action` results in no change
+const noopReducer = (state: State, action: Action): State =>
+  action.type === 'update' && action.value === state.value
+    ? state
+    : reducer(state, action);
+
 const onStateChange = jest.fn();
 
 describe('useControlledReducer', () => {
@@ -150,5 +156,114 @@ describe('useControlledReducer', () => {
     expect(nextOnStateChange).toHaveBeenCalledWith(
       expect.objectContaining(anotherUpdatedValue)
     );
+  });
+  it('applies actions to the current `controlledState` after an external update', () => {
+    const rootState: State = { value: '' };
+
+    const { rerender, result } = renderHook(
+      (controlledState: State = rootState) =>
+        useControlledReducer(noopReducer, initialState, {
+          controlledState,
+          onStateChange,
+        })
+    );
+
+    // `onStateChange` should not be called on initial render
+    expect(onStateChange).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenLastCalledWith({ value: 'a' });
+
+    // parent accepts the change
+    act(() => {
+      rerender({ value: 'a' });
+    });
+
+    expect(result.current[0]).toStrictEqual({ value: 'a' });
+
+    // parent resets the state from outside
+    act(() => {
+      rerender(rootState);
+    });
+
+    expect(result.current[0]).toBe(rootState);
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+
+    // dispatching the previous value again is applied to `rootState`
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(2);
+    expect(onStateChange).toHaveBeenLastCalledWith({ value: 'a' });
+  });
+
+  it('does not call `onStateChange` when an action returns the current `controlledState`', () => {
+    const controlledState: State = { value: 'a' };
+
+    const { rerender, result } = renderHook(
+      (nextControlledState: State = initialState) =>
+        useControlledReducer(noopReducer, initialState, {
+          controlledState: nextControlledState,
+          onStateChange,
+        })
+    );
+
+    // parent updates the state from outside
+    act(() => {
+      rerender(controlledState);
+    });
+
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+    });
+
+    expect(onStateChange).not.toHaveBeenCalled();
+    expect(result.current[0]).toBe(controlledState);
+  });
+
+  it('applies consecutive actions in controlled mode on top of each other', () => {
+    type PairState = { a?: string; b?: string };
+    type PairAction = { type: 'a' | 'b'; value: string };
+    const pairReducer = (state: PairState, action: PairAction): PairState => ({
+      ...state,
+      [action.type]: action.value,
+    });
+
+    const controlledState: PairState = {};
+
+    const { result } = renderHook(() =>
+      useControlledReducer(pairReducer, {}, { controlledState, onStateChange })
+    );
+
+    act(() => {
+      const dispatch = result.current[1];
+      dispatch({ type: 'a', value: '1' });
+      dispatch({ type: 'b', value: '2' });
+    });
+
+    expect(onStateChange).toHaveBeenLastCalledWith({ a: '1', b: '2' });
+  });
+
+  it('keeps a stable `dispatch` reference in controlled mode', () => {
+    const { rerender, result } = renderHook(
+      (controlledState: State = { value: 'a' }) =>
+        useControlledReducer(reducer, initialState, {
+          controlledState,
+          onStateChange,
+        })
+    );
+
+    const dispatch = result.current[1];
+
+    act(() => {
+      rerender({ value: 'b' });
+    });
+
+    expect(result.current[1]).toBe(dispatch);
   });
 });

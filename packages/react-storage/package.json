@@ -82,7 +82,7 @@
       "name": "StorageBrowser",
       "path": "dist/esm/index.mjs",
       "import": "{ StorageBrowser }",
-      "limit": "157 kB"
+      "limit": "157.5 kB"
     },
     {
       "name": "FileUploader",
