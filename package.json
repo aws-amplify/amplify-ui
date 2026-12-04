@@ -91,6 +91,8 @@
     "prismjs": "^1.25.0",
     "rollup": "^4.22.4",
     "tar": "^7.5.10",
+    "terser": "^5.51.3",
+    "websocket-driver": "^0.8.3",
     "webpack-dev-middleware": "^7.4.6",
     "webpack-dev-server": "^5.2.1",
     "ws": "^8.17.1",
