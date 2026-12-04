@@ -1,5 +1,18 @@
 # @aws-amplify/ui-react-storage
 
+## 3.18.5
+
+### Patch Changes
+
+- [#7218](https://github.com/aws-amplify/amplify-ui/pull/7218) [`69ea41577794dc7a0c69046aa5bbcfe051864b4c`](https://github.com/aws-amplify/amplify-ui/commit/69ea41577794dc7a0c69046aa5bbcfe051864b4c) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage-browser): allow paging to loaded items past the current page, such as search results and the last item of a `pageSize * n + 1` location
+
+  `LocationDetailView`, `LocationsView` and the Copy destination folder picker now report a next page when loaded items extend past the current page, not only when a `nextToken` is present. Previously the last item in a location was unreachable when the first list request over-fetched by one item and no folder object was filtered out, and search results past the first page were unreachable because a search loads every match and returns no `nextToken`.
+
+- Updated dependencies [[`c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62`](https://github.com/aws-amplify/amplify-ui/commit/c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62)]:
+  - @aws-amplify/ui@6.15.8
+  - @aws-amplify/ui-react@6.15.8
+  - @aws-amplify/ui-react-core@3.6.8
+
 ## 3.18.4
 
 ### Patch Changes
