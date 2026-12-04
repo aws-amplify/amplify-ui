@@ -1,4 +1,10 @@
-import { Component, HostBinding, OnInit } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import QRCode from 'qrcode';
 import { ConsoleLogger as Logger } from 'aws-amplify/utils';
 import {
@@ -25,6 +31,7 @@ const {
   selector: 'amplify-setup-totp',
   standalone: false,
   templateUrl: './setup-totp.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class SetupTotpComponent implements OnInit {
   @HostBinding('attr.data-amplify-authenticator-setup-totp') dataAttr = '';
@@ -38,14 +45,14 @@ export class SetupTotpComponent implements OnInit {
   public confirmText = getConfirmText();
   public sortedFormFields: FormFieldsArray;
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;
   }
 
-  async ngOnInit(): Promise<void> {
-    await this.generateQRCode();
+  ngOnInit(): void {
+    this.generateQRCode();
   }
 
   async generateQRCode(): Promise<void> {

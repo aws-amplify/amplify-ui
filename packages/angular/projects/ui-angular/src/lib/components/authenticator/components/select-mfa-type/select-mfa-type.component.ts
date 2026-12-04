@@ -1,4 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import {
   getActorContext,
   getFormDataFromEvent,
@@ -21,6 +26,7 @@ const {
   selector: 'amplify-select-mfa-type',
   standalone: false,
   templateUrl: './select-mfa-type.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class SelectMfaTypeComponent implements OnInit {
   public headerText: string;
@@ -34,7 +40,7 @@ export class SelectMfaTypeComponent implements OnInit {
   public classNames = classNames;
   public ComponentClassName = ComponentClassName;
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

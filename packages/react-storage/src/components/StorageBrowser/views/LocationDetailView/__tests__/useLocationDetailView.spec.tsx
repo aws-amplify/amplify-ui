@@ -9,7 +9,7 @@ import {
 } from '../../../actions';
 
 import { useFileItems } from '../../../fileItems';
-import { useLocationItems } from '../../../locationItems';
+import { useLocationItems } from '../../../locationItems/context';
 import { LocationState, useStore } from '../../../store';
 import { useAction, useList } from '../../../useAction';
 import { useFilePreview } from '../../hooks/useFilePreview';
@@ -18,13 +18,21 @@ import {
   DEFAULT_LIST_OPTIONS,
   useLocationDetailView,
 } from '../useLocationDetailView';
+import { InitialValues } from '../types';
 
 jest.mock('../../../actions/handlers');
 jest.mock('../../../fileItems');
-jest.mock('../../../locationItems');
+jest.mock('../../../locationItems/context');
 jest.mock('../../../store');
 jest.mock('../../../useAction');
 jest.mock('../../hooks/useFilePreview');
+jest.mock('../../../configuration', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  ...(jest.requireActual('../../../configuration') as object),
+  usePaginationConfig: jest.fn((initialValues: InitialValues) => ({
+    pageSize: initialValues?.pageSize ?? 100,
+  })),
+}));
 
 const folderDataOne: FolderData = {
   id: '1',
@@ -153,7 +161,7 @@ describe('useLocationDetailView', () => {
   afterEach(jest.clearAllMocks);
 
   it('should fetch and set location data on mount', () => {
-    const initialState = { initialValues: { pageSize: EXPECTED_PAGE_SIZE } };
+    const initialState = { pageSize: EXPECTED_PAGE_SIZE };
     const { result } = renderHook(() => useLocationDetailView(initialState));
 
     // fetches data
@@ -180,7 +188,7 @@ describe('useLocationDetailView', () => {
 
     renderHook(() =>
       useLocationDetailView({
-        initialValues: { pageSize: EXPECTED_PAGE_SIZE },
+        pageSize: EXPECTED_PAGE_SIZE,
       })
     );
 
@@ -201,7 +209,7 @@ describe('useLocationDetailView', () => {
       mockHandleList,
     ]);
 
-    const initialValues = { initialValues: { pageSize: EXPECTED_PAGE_SIZE } };
+    const initialValues = { pageSize: EXPECTED_PAGE_SIZE };
     const { result, rerender } = renderHook(() =>
       useLocationDetailView(initialValues)
     );
@@ -251,6 +259,65 @@ describe('useLocationDetailView', () => {
     // check data
     expect(result.current.page).toEqual(1);
     expect(result.current.pageItems).toEqual(mockItems.slice(0, 3));
+  });
+
+  describe('hasNextPage', () => {
+    // 4 items with a page size of 3 leaves one item on a second page
+    const items = mockItems.slice(0, EXPECTED_PAGE_SIZE + 1);
+
+    const mockListValue = (value: {
+      items: LocationItemData[];
+      nextToken: string | undefined;
+    }) =>
+      mockUseList.mockReturnValue([
+        { value, message: '', hasError: false, isLoading: false },
+        mockHandleList,
+      ]);
+
+    it('is true when there is a nextToken', () => {
+      mockListValue({
+        items: items.slice(0, EXPECTED_PAGE_SIZE),
+        nextToken: 'token',
+      });
+
+      const { result } = renderHook(() =>
+        useLocationDetailView({ pageSize: EXPECTED_PAGE_SIZE })
+      );
+
+      expect(result.current.hasNextPage).toBe(true);
+    });
+
+    it('is true when loaded items extend past the current page without a nextToken', () => {
+      mockListValue({ items, nextToken: undefined });
+
+      const { result } = renderHook(() =>
+        useLocationDetailView({ pageSize: EXPECTED_PAGE_SIZE })
+      );
+
+      expect(result.current.page).toBe(1);
+      expect(result.current.hasNextPage).toBe(true);
+
+      act(() => {
+        result.current.onPaginate(2);
+      });
+
+      expect(result.current.page).toBe(2);
+      expect(result.current.pageItems).toEqual(items.slice(EXPECTED_PAGE_SIZE));
+      expect(result.current.hasNextPage).toBe(false);
+    });
+
+    it('is false when all items fit on the current page and there is no nextToken', () => {
+      mockListValue({
+        items: items.slice(0, EXPECTED_PAGE_SIZE),
+        nextToken: undefined,
+      });
+
+      const { result } = renderHook(() =>
+        useLocationDetailView({ pageSize: EXPECTED_PAGE_SIZE })
+      );
+
+      expect(result.current.hasNextPage).toBe(false);
+    });
   });
 
   it('should handle refreshing location data', () => {
@@ -394,7 +461,7 @@ describe('useLocationDetailView', () => {
     });
   });
 
-  it('should set all file items as selected', () => {
+  it('should set all items as selected', () => {
     mockUseStore.mockReturnValue([mockStoreState, mockStoreDispatch]);
 
     mockUseLocationItems.mockReturnValue([
@@ -421,11 +488,11 @@ describe('useLocationDetailView', () => {
 
     expect(mockLocationItemsDispatch).toHaveBeenCalledWith({
       type: 'SET_LOCATION_ITEMS',
-      items: [fileDataOne, fileDataTwo],
+      items: [folderDataOne, fileDataOne, fileDataTwo],
     });
   });
 
-  it('should set all file items as unselected', () => {
+  it('should set all items as unselected', () => {
     const mockDataState = {
       value: {
         items: [folderDataOne, fileDataOne, fileDataTwo],
@@ -448,7 +515,7 @@ describe('useLocationDetailView', () => {
 
     mockUseStore.mockReturnValue([mockStoreState, mockStoreDispatch]);
     mockUseLocationItems.mockReturnValue([
-      { fileDataItems: [fileDataItemOne, fileDataItemTwo] },
+      { dataItems: [folderDataOne, fileDataItemOne, fileDataItemTwo] },
       mockLocationItemsDispatch,
     ]);
     mockUseList.mockReturnValue([mockDataState, jest.fn()]);

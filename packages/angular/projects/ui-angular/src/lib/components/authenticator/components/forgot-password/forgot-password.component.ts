@@ -1,4 +1,10 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 import {
   FormFieldsArray,
@@ -13,6 +19,7 @@ const { getResetYourPasswordText, getSendCodeText, getBackToSignInText } =
   selector: 'amplify-forgot-password',
   standalone: false,
   templateUrl: './forgot-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ForgotPasswordComponent {
   @HostBinding('attr.data-amplify-authenticator-forgotpassword') dataAttr = '';
@@ -23,7 +30,7 @@ export class ForgotPasswordComponent {
   public backToSignInText = getBackToSignInText();
   public sortedFormFields: FormFieldsArray;
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

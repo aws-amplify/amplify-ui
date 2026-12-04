@@ -1,6 +1,6 @@
 module.exports = {
   env: { node: true },
-  plugins: ['@typescript-eslint', 'import', 'index'],
+  plugins: ['@typescript-eslint', 'import'],
   extends: [
     'eslint:recommended',
     'plugin:@typescript-eslint/recommended-requiring-type-checking',
@@ -21,9 +21,9 @@ module.exports = {
     '@typescript-eslint/explicit-module-boundary-types': 2,
     '@typescript-eslint/member-ordering': 'error',
     '@typescript-eslint/no-explicit-any': 'off',
-    '@typescript-eslint/no-extra-semi': 'error',
     '@typescript-eslint/no-floating-promises': 'off',
     '@typescript-eslint/no-redundant-type-constituents': 'off',
+    '@typescript-eslint/no-empty-object-type': 'off',
     '@typescript-eslint/no-unused-expressions': [
       'error',
       { allowTernary: true },
@@ -53,7 +53,6 @@ module.exports = {
         packageDir: ['.', '../..'],
       },
     ],
-    'index/only-import-export': 'error',
     'max-params': 2,
     'no-alert': 'error',
     'no-console': 'error',

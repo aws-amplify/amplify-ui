@@ -1,4 +1,9 @@
-import { Component, Input } from '@angular/core';
+import {
+  Component,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { FederatedIdentityProviders } from '@aws-amplify/ui';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 
@@ -6,12 +11,13 @@ import { AuthenticatorService } from '../../../../services/authenticator.service
   selector: 'amplify-federated-sign-in-button',
   standalone: false,
   templateUrl: './federated-sign-in-button.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class FederatedSignInButtonComponent {
   @Input() provider: FederatedIdentityProviders;
   @Input() text: string;
 
-  constructor(private authenticator: AuthenticatorService) {}
+  private authenticator = inject(AuthenticatorService);
 
   onClick = (): void => {
     this.authenticator.send({

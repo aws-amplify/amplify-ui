@@ -1,5 +1,6 @@
 import {
   AfterContentInit,
+  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   ContentChildren,
@@ -9,6 +10,7 @@ import {
   QueryList,
   TemplateRef,
   ViewEncapsulation,
+  inject,
 } from '@angular/core';
 import {
   AuthenticatorMachineOptions,
@@ -29,6 +31,7 @@ const { getSignInTabText, getSignUpTabText } = authenticatorTextUtil;
   templateUrl: './authenticator.component.html',
   providers: [CustomComponentsService], // make sure custom components are scoped to this authenticator only
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class AuthenticatorComponent
   implements OnInit, AfterContentInit, OnDestroy
@@ -54,11 +57,9 @@ export class AuthenticatorComponent
   private unsubscribeMachine: () => void;
   private clearUserAgent: () => void;
 
-  constructor(
-    private authenticator: AuthenticatorService,
-    private contextService: CustomComponentsService,
-    private changeDetector: ChangeDetectorRef
-  ) {}
+  private authenticator = inject(AuthenticatorService);
+  private contextService = inject(CustomComponentsService);
+  private changeDetector = inject(ChangeDetectorRef);
 
   // context passed to "authenticated" slot
   public get context(): AuthenticatorService['slotContext'] {
@@ -115,9 +116,19 @@ export class AuthenticatorComponent
     this.unsubscribeMachine = this.authenticator.subscribe(() => {
       const { route } = this.authenticator;
 
-      if (this.isHandlingHubEvent) {
-        this.changeDetector.detectChanges();
+      /*
+       * Run change detection on every state machine transition.
+       *
+       * The authenticator's state is driven by an xstate machine whose
+       * transitions are not reliably tracked by Angular's change detection.
+       * Previously we relied on zone.js noticing the async work behind these
+       * transitions, but that is no longer guaranteed (e.g. Angular v22+),
+       * which left the view stuck on the initial route. Detecting changes
+       * here ensures the rendered route always matches machine state.
+       */
+      this.changeDetector.detectChanges();
 
+      if (this.isHandlingHubEvent) {
         const initialStateWithDefault = initialState ?? 'signIn';
 
         // We can stop manual change detection if we're back to the initial state

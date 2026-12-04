@@ -91,6 +91,7 @@ export interface DefaultLocationDetailViewDisplayText
   ) => { content?: string; type?: MessageType } | undefined;
   searchSubfoldersToggleLabel: string;
   selectFileLabel: string;
+  selectFolderLabel: string;
   selectAllFilesLabel: string;
   tableColumnLastModifiedHeader: string;
   tableColumnNameHeader: string;
@@ -119,8 +120,10 @@ export interface DefaultActionViewDisplayText<T extends TaskData = TaskData> {
   }) => { content?: string; type?: MessageType } | undefined;
   statusDisplayCanceledLabel: string;
   statusDisplayCompletedLabel: string;
+  statusDisplayLoadedLabel: string;
   statusDisplayFailedLabel: string;
   statusDisplayInProgressLabel: string;
+  statusDisplayFinishingLabel: string;
   statusDisplayQueuedLabel: string;
   statusDisplayTotalLabel: string;
   title: string;
@@ -130,6 +133,7 @@ export interface DefaultActionViewDisplayText<T extends TaskData = TaskData> {
   tableColumnNameHeader: string;
   tableColumnTypeHeader: string;
   tableColumnSizeHeader: string;
+  tableColumnProgressHeader?: string;
 }
 
 export interface DefaultCreateFolderViewDisplayText
@@ -169,11 +173,37 @@ export interface DefaultDeleteViewDisplayText
    * @deprecated `DeleteView` does not render a "progress" header
    */
   tableColumnProgressHeader?: string;
+  confirmationModalTitle: string;
+  confirmationModalConfirmLabel: string;
+  confirmationModalCancelLabel: string;
+  confirmationModalMessage: string;
+  confirmationModalFolderListTitle: string;
 }
 
 export interface DefaultDownloadViewDisplayText
   extends DefaultActionViewDisplayText<DownloadHandlerData> {
   tableColumnProgressHeader: string;
+  /**
+   * Shown while folder selections are being expanded into their files (the
+   * pre-dispatch enumeration phase).
+   */
+  enumeratingMessage: string;
+  /**
+   * Shown when the pre-dispatch folder enumeration failed. Doubles as a retry
+   * hint since clicking Start re-fires enumeration for the uncached folders.
+   */
+  enumerationErrorMessage: string;
+  /**
+   * Shown when enumeration completed but produced zero downloadable files
+   * (e.g. only empty folders were selected).
+   */
+  noFilesMessage: string;
+  /**
+   * Shown when the selection exceeds the maximum file count for a single
+   * download. The download is blocked in this state; no truncated zip is
+   * produced.
+   */
+  tooManyFilesMessage: string;
 }
 
 export interface DefaultUploadViewDisplayText

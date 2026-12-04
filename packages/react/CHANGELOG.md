@@ -1,5 +1,101 @@
 # @aws-amplify/ui-react
 
+## 6.15.8
+
+### Patch Changes
+
+- Updated dependencies [[`c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62`](https://github.com/aws-amplify/amplify-ui/commit/c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62)]:
+  - @aws-amplify/ui@6.15.8
+  - @aws-amplify/ui-react-core@3.6.8
+
+## 6.15.7
+
+### Patch Changes
+
+- Updated dependencies [[`b92a307a2b13e62f93ebccbf9f2c96159d665fe0`](https://github.com/aws-amplify/amplify-ui/commit/b92a307a2b13e62f93ebccbf9f2c96159d665fe0)]:
+  - @aws-amplify/ui@6.15.7
+  - @aws-amplify/ui-react-core@3.6.7
+
+## 6.15.6
+
+### Patch Changes
+
+- Updated dependencies [[`733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea`](https://github.com/aws-amplify/amplify-ui/commit/733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea), [`d1f6570056abb7e1aa116f7da81df18ef687b129`](https://github.com/aws-amplify/amplify-ui/commit/d1f6570056abb7e1aa116f7da81df18ef687b129)]:
+  - @aws-amplify/ui-react-core@3.6.6
+  - @aws-amplify/ui@6.15.6
+
+## 6.15.5
+
+### Patch Changes
+
+- [#6962](https://github.com/aws-amplify/amplify-ui/pull/6962) [`379f6c05bf36d0341de36441097ddb7984151e9c`](https://github.com/aws-amplify/amplify-ui/commit/379f6c05bf36d0341de36441097ddb7984151e9c) Thanks [@ashuvssut](https://github.com/ashuvssut)! - Fix Metro warnings by explicitly exporting dist CSS entrypoints in package.json. Added `./dist/styles.css` export aliases to prevent Metro from implicitly falling back to file-based resolution.
+
+- Updated dependencies [[`21fa602576b12fa59c0101b52eff8551d778352e`](https://github.com/aws-amplify/amplify-ui/commit/21fa602576b12fa59c0101b52eff8551d778352e)]:
+  - @aws-amplify/ui@6.15.5
+  - @aws-amplify/ui-react-core@3.6.5
+
+## 6.15.4
+
+### Patch Changes
+
+- [#6961](https://github.com/aws-amplify/amplify-ui/pull/6961) [`3b0710ffddf12cf46315c231fcf2f5d0523e9551`](https://github.com/aws-amplify/amplify-ui/commit/3b0710ffddf12cf46315c231fcf2f5d0523e9551) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(authenticator): hide Resend Code button during password-based MFA sign-in
+
+- Updated dependencies [[`a6470c163288a6dcd928959d41b4cf74e71ddd27`](https://github.com/aws-amplify/amplify-ui/commit/a6470c163288a6dcd928959d41b4cf74e71ddd27)]:
+  - @aws-amplify/ui@6.15.4
+  - @aws-amplify/ui-react-core@3.6.4
+
+## 6.15.3
+
+### Patch Changes
+
+- [#6947](https://github.com/aws-amplify/amplify-ui/pull/6947) [`00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53`](https://github.com/aws-amplify/amplify-ui/commit/00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53) Thanks [@soberm](https://github.com/soberm)! - fix(deps): bump lodash from 4.17.23 to 4.18.1
+
+- Updated dependencies [[`00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53`](https://github.com/aws-amplify/amplify-ui/commit/00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53), [`aea51618abe852ffedd4375a592cffb976880a66`](https://github.com/aws-amplify/amplify-ui/commit/aea51618abe852ffedd4375a592cffb976880a66)]:
+  - @aws-amplify/ui@6.15.3
+  - @aws-amplify/ui-react-core@3.6.3
+
+## 6.15.2
+
+### Patch Changes
+
+- Updated dependencies [[`d7c34c609830395d09f078902de1c17aa5674d5f`](https://github.com/aws-amplify/amplify-ui/commit/d7c34c609830395d09f078902de1c17aa5674d5f)]:
+  - @aws-amplify/ui@6.15.2
+  - @aws-amplify/ui-react-core@3.6.2
+
+## 6.15.1
+
+### Patch Changes
+
+- [#6853](https://github.com/aws-amplify/amplify-ui/pull/6853) [`8b2d38cd9da29d159c26070299b4ac4b97419b82`](https://github.com/aws-amplify/amplify-ui/commit/8b2d38cd9da29d159c26070299b4ac4b97419b82) Thanks [@sarayev](https://github.com/sarayev)! - fix(authenticator): exclude username from user attributes in force change password flow
+
+- Updated dependencies [[`8b2d38cd9da29d159c26070299b4ac4b97419b82`](https://github.com/aws-amplify/amplify-ui/commit/8b2d38cd9da29d159c26070299b4ac4b97419b82)]:
+  - @aws-amplify/ui@6.15.1
+  - @aws-amplify/ui-react-core@3.6.1
+
+## 6.15.0
+
+### Minor Changes
+
+- [#6834](https://github.com/aws-amplify/amplify-ui/pull/6834) [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(storage-browser): Folder deletion.
+
+### Patch Changes
+
+- Updated dependencies [[`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9)]:
+  - @aws-amplify/ui-react-core@3.6.0
+  - @aws-amplify/ui@6.15.0
+
+## 6.14.0
+
+### Minor Changes
+
+- [#6783](https://github.com/aws-amplify/amplify-ui/pull/6783) [`167714536a6dbe43f918b5c8f3a46afb6f9c66fb`](https://github.com/aws-amplify/amplify-ui/commit/167714536a6dbe43f918b5c8f3a46afb6f9c66fb) Thanks [@ahmedhamouda78](https://github.com/ahmedhamouda78)! - Add passwordless authentication support
+
+### Patch Changes
+
+- Updated dependencies [[`25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7`](https://github.com/aws-amplify/amplify-ui/commit/25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7), [`167714536a6dbe43f918b5c8f3a46afb6f9c66fb`](https://github.com/aws-amplify/amplify-ui/commit/167714536a6dbe43f918b5c8f3a46afb6f9c66fb)]:
+  - @aws-amplify/ui@6.14.0
+  - @aws-amplify/ui-react-core@3.5.0
+
 ## 6.13.2
 
 ### Patch Changes
@@ -2471,7 +2567,6 @@ import { ConfirmSignInInput } from 'aws-amplify';
   UI: add design tokens for collection and searchfield
 
   ### Searchfield Tokens added
-
   - --amplify-components-searchfield-color
   - --amplify-components-searchfield-button-color
   - --amplify-components-searchfield-button-active-background-color
@@ -2488,7 +2583,6 @@ import { ConfirmSignInInput } from 'aws-amplify';
   - --amplify-components-searchfield-button-hover-color
 
   ### Collection tokens added
-
   - --amplify-components-collection-pagination-current-color
   - --amplify-components-collection-pagination-current-background-color
   - --amplify-components-collection-pagination-button-color
@@ -3562,7 +3656,6 @@ import { ConfirmSignInInput } from 'aws-amplify';
   Basic
 
   ## Implementation
-
   - Added 37 new React primitive components such as Button, TextField, Alert that are the building blocks to create consistency across connected components.
   - Added Theming API to allow global and component-override theming. Theme structure uses design tokens including borderWidth, colors, fonts, fontSizes, fontWeights, LineHeights, opacities and breakpoints.
   - Documentation: https://ui.docs.amplify.aws/components
@@ -3574,7 +3667,6 @@ import { ConfirmSignInInput } from 'aws-amplify';
   _See: [RFC: Authenticator@next](https://github.com/aws-amplify/amplify-ui/discussions/200)_
 
   ## Goals
-
   - **Zero-config** – The Authenticator automatically infers Amplify CLI & Admin UI settings to work out-of-the-box.
 
     Run `amplify pull` with the latest CLI whenever your backend changes, and the Authenticator automatically reflects the correct login mechanism, social providers, & more.

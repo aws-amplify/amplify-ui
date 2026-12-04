@@ -1,4 +1,10 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 import { getFormDataFromEvent, authenticatorTextUtil } from '@aws-amplify/ui';
 
@@ -8,6 +14,7 @@ const { getChangePasswordText, getBackToSignInText } = authenticatorTextUtil;
   selector: 'amplify-force-new-password',
   standalone: false,
   templateUrl: './force-new-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ForceNewPasswordComponent {
   @HostBinding('attr.data-amplify-authenticator-forcenewpassword')
@@ -18,7 +25,7 @@ export class ForceNewPasswordComponent {
   public changePasswordText = getChangePasswordText();
   public backToSignInText = getBackToSignInText();
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

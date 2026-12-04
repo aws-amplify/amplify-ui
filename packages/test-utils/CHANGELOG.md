@@ -1,5 +1,93 @@
 # @aws-amplify/ui-test-utils
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies [[`69ea41577794dc7a0c69046aa5bbcfe051864b4c`](https://github.com/aws-amplify/amplify-ui/commit/69ea41577794dc7a0c69046aa5bbcfe051864b4c)]:
+  - @aws-amplify/ui-react-storage@3.18.5
+
+## 0.1.9
+
+### Patch Changes
+
+- Updated dependencies [[`f5325b0e7028b6543b2d99519f033680d9a8367e`](https://github.com/aws-amplify/amplify-ui/commit/f5325b0e7028b6543b2d99519f033680d9a8367e), [`2af63222c00eed68bd00032e86f3a230cfdb47a9`](https://github.com/aws-amplify/amplify-ui/commit/2af63222c00eed68bd00032e86f3a230cfdb47a9), [`66ddf22c80465dfa0816d9d935f556caaffe61f0`](https://github.com/aws-amplify/amplify-ui/commit/66ddf22c80465dfa0816d9d935f556caaffe61f0)]:
+  - @aws-amplify/ui-react-storage@3.18.4
+
+## 0.1.8
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @aws-amplify/ui-react-storage@3.18.3
+
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [[`31c1f1c734f28d941a400a5116a03e03f42aec3f`](https://github.com/aws-amplify/amplify-ui/commit/31c1f1c734f28d941a400a5116a03e03f42aec3f)]:
+  - @aws-amplify/ui-react-storage@3.18.2
+
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @aws-amplify/ui-react-storage@3.18.1
+
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [[`25e8d96a4c8bee19409cf44f2df7856b52e56260`](https://github.com/aws-amplify/amplify-ui/commit/25e8d96a4c8bee19409cf44f2df7856b52e56260), [`51bb14dfdc4209938dd17480a967218585f8c8d4`](https://github.com/aws-amplify/amplify-ui/commit/51bb14dfdc4209938dd17480a967218585f8c8d4)]:
+  - @aws-amplify/ui-react-storage@3.18.0
+
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`8cf492af8d58998de165c9bd0d56a05e3b2a1f46`](https://github.com/aws-amplify/amplify-ui/commit/8cf492af8d58998de165c9bd0d56a05e3b2a1f46)]:
+  - @aws-amplify/ui-react-storage@3.17.3
+
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`112f8f1c01ab346b864953176b5b02d41989c672`](https://github.com/aws-amplify/amplify-ui/commit/112f8f1c01ab346b864953176b5b02d41989c672)]:
+  - @aws-amplify/ui-react-storage@3.17.2
+
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @aws-amplify/ui-react-storage@3.17.1
+
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`4c3f8259533c1d448a3ee090960c9f6d972a4b10`](https://github.com/aws-amplify/amplify-ui/commit/4c3f8259533c1d448a3ee090960c9f6d972a4b10)]:
+  - @aws-amplify/ui-react-storage@3.17.0
+
+## 0.1.0
+
+### Minor Changes
+
+- [#6834](https://github.com/aws-amplify/amplify-ui/pull/6834) [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(storage-browser): Folder deletion.
+
+### Patch Changes
+
+- Updated dependencies [[`a003cb5507d973834e83f5bd908ebcfb78eff1b8`](https://github.com/aws-amplify/amplify-ui/commit/a003cb5507d973834e83f5bd908ebcfb78eff1b8), [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9)]:
+  - @aws-amplify/ui-react-storage@3.16.0
+
+## 0.0.13
+
+### Patch Changes
+
+- Updated dependencies [[`e45b1fe43edf3e61606ce2e4c8abf2c37973268a`](https://github.com/aws-amplify/amplify-ui/commit/e45b1fe43edf3e61606ce2e4c8abf2c37973268a), [`b55d7114c4361bcbf9698308e68854c6cfae1f1f`](https://github.com/aws-amplify/amplify-ui/commit/b55d7114c4361bcbf9698308e68854c6cfae1f1f)]:
+  - @aws-amplify/ui-react-storage@3.15.0
+
 ## 0.0.12
 
 ### Patch Changes

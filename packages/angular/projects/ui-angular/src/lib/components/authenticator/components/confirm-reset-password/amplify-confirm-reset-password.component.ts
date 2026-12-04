@@ -1,4 +1,10 @@
-import { Component, HostBinding, Input } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 import {
   FormFieldsArray,
@@ -17,6 +23,7 @@ const {
   selector: 'amplify-confirm-reset-password',
   standalone: false,
   templateUrl: './amplify-confirm-reset-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ConfirmResetPasswordComponent {
   @HostBinding('attr.data-amplify-authenticator-confirmsignin') dataAttr = '';
@@ -29,7 +36,7 @@ export class ConfirmResetPasswordComponent {
   public resendCodeText = getResendCodeText();
   public submitText = getSubmitText();
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

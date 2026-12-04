@@ -91,6 +91,7 @@ exports[`@aws-amplify/ui-react/internal exports should match snapshot 1`] = `
   "IconAttach",
   "IconCheck",
   "IconCheckCircle",
+  "IconCheckCircleFill",
   "IconCheckCircleOutline",
   "IconChevronLeft",
   "IconChevronRight",
@@ -103,6 +104,7 @@ exports[`@aws-amplify/ui-react/internal exports should match snapshot 1`] = `
   "IconIndeterminate",
   "IconInfo",
   "IconMenu",
+  "IconPasskey",
   "IconRemove",
   "IconSearch",
   "IconSend",
@@ -9668,6 +9670,9 @@ exports[`primitive catalog should match primitives catalog snapshot 1`] = `
       "errorMessage": {
         "type": "string",
       },
+      "exportparts": {
+        "type": "string",
+      },
       "flex": {
         "type": "string",
       },
@@ -9900,6 +9905,9 @@ exports[`primitive catalog should match primitives catalog snapshot 1`] = `
         "type": "string",
       },
       "paddingTop": {
+        "type": "string",
+      },
+      "part": {
         "type": "string",
       },
       "pattern": {

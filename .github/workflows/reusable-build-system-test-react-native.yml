@@ -7,10 +7,24 @@ on:
       dist-tag:
         required: true
         type: string
+      ui-version:
+        # Exact Amplify UI version to install. Defaults to resolving `dist-tag`.
+        required: false
+        type: string
+        default: ''
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # Android builds run on ubuntu-latest so the emulator can use hardware (KVM)
+    # acceleration. The previous macos-15-intel runner regularly wedged/segfaulted
+    # the emulator boot under `-gpu host` (see #7031).
+    #
+    # NOTE: this repo restricts GitHub Actions to an allow-list (GitHub-authored,
+    # aws-actions/*, aws-amplify/* and changesets/action), so the emulator is
+    # launched with the Android SDK CLI directly rather than a third-party action.
+    runs-on: ubuntu-latest
+    # Bound the whole job so a wedged emulator boot can't run until GitHub's 6h hard limit.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -18,94 +32,17 @@ jobs:
         framework-version:
           [
             { formatted: latest, value: latest },
-            { formatted: 078, value: 0.78 },
-            { formatted: 077, value: 0.77 },
-            { formatted: 076, value: 0.76 },
-            { formatted: 075, value: 0.75 },
-            { formatted: 074, value: 0.74 },
-            { formatted: 073, value: 0.73 },
-            { formatted: 072, value: 0.72 },
-            { formatted: 071, value: 0.71 },
+            { formatted: 083, value: 0.83.2 },
+            { formatted: 082, value: 0.82.1 },
           ]
         build-tool: [cli, expo]
         build-tool-version: [latest]
         pkg-manager: [npm]
-        node-version: [20]
+        node-version: [24]
         # uncomment to enable
         # platform: [ios, android]
         platform: [android]
         logfile: [test.log]
-        exclude:
-          - build-tool: expo
-            platform: ios
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '078', value: '0.78' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '077', value: '0.77' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '076', value: '0.76' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '075', value: '0.75' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '074', value: '0.74' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '073', value: '0.73' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '072', value: '0.72' }
-          - build-tool: expo
-            platform: android
-            framework-version: { formatted: '071', value: '0.71' }
-        include:
-          # Expo makes you specify a version of the SDK that supports a specific version of React Native
-          # https://stackoverflow.com/questions/63463373/create-an-expo-project-with-a-specific-version
-          # Only include officially supported Expo SDK versions: https://docs.expo.dev/versions/latest/
-          - framework: react-native
-            framework-version: { formatted: 077, value: '0.77' }
-            build-tool: expo
-            build-tool-version: 52
-            platform: android
-            pkg-manager: npm
-            node-version: 20
-            logfile: test.log
-          - framework: react-native
-            framework-version: { formatted: 076, value: '0.76' }
-            build-tool: expo
-            build-tool-version: 52
-            platform: android
-            pkg-manager: npm
-            node-version: 20
-            logfile: test.log
-          - framework: react-native
-            framework-version: { formatted: 075, value: '0.75' }
-            build-tool: expo
-            build-tool-version: 51
-            platform: android
-            pkg-manager: npm
-            node-version: 20
-            logfile: test.log
-          - framework: react-native
-            framework-version: { formatted: 074, value: '0.74' }
-            build-tool: expo
-            build-tool-version: 51
-            platform: android
-            pkg-manager: npm
-            node-version: 20
-            logfile: test.log
-          - framework: react-native
-            framework-version: { formatted: 073, value: '0.73' }
-            build-tool: expo
-            build-tool-version: 50
-            platform: android
-            pkg-manager: npm
-            node-version: 20
-            logfile: test.log
 
     env:
       MEGA_APP_NAME: rn${{ matrix.framework-version.formatted }}${{ matrix.build-tool }}${{ matrix.build-tool-version }}${{ matrix.platform }}ui${{ inputs.dist-tag }}
@@ -113,64 +50,27 @@ jobs:
       GRADLE_OPTS: '-Dorg.gradle.internal.http.socketTimeout=60000 -Dorg.gradle.internal.http.connectionTimeout=60000'
     steps:
       - name: Checkout Amplify UI
-        uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v4.1.3 https://github.com/actions/checkout/commit/cd7d8d697e10461458bc61a30d094dc601a8b017
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - name: Setup Node.js ${{ matrix.node-version }} with ${{ matrix.pkg-manager }}
-        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v4.0.2 https://github.com/actions/setup-node/commit/60edb5dd545a775178f52524783378180af0d1f8
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: ${{ matrix.pkg-manager }}
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: 2
 
-      - name: Restore CocoaPods cache
-        if: ${{ matrix.platform == 'ios' }}
-        id: restore-cocoapods-cache
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0 https://github.com/actions/cache/commit/1bd1e32a3bdc45362d1e726936510720a7c30a57
-        with:
-          path: ./examples/react-native/ios/Pods
-          key: ${{ runner.os }}-cocoapods
-          restore-keys: pods-${{ hashFiles('examples/react-native/ios/Podfile.lock') }}
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
-
-      - name: Restore node_modules cache
-        if: ${{ matrix.platform == 'ios' }}
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0 https://github.com/actions/cache/commit/1bd1e32a3bdc45362d1e726936510720a7c30a57
-        id: restore-cache
-        with:
-          path: |
-            ./node_modules
-            **/node_modules
-          key: ${{ runner.os }}-nodemodules
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 3
-
       - name: Install Java 17
         if: ${{ matrix.platform == 'android' }}
-        uses: actions/setup-java@de1bb2b0c5634f0fc4438d7aa9944e68f9bf86cc # 3.6.0
+        uses: actions/setup-java@1bcf9fb12cf4aa7d266a90ae39939e61372fe520 # v5.4.0
         with:
           distribution: 'corretto' # Amazon Corretto Build of OpenJDK
           java-version: '17'
 
-      - name: Cache Android SDK and emulator
-        if: ${{ matrix.platform == 'android' }}
-        id: android-cache
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
-        with:
-          path: |
-            ~/Library/Android/sdk/system-images
-            ~/Library/Android/sdk/build-tools
-            ~/Library/Android/sdk/platform-tools
-            ~/.android/avd
-          key: ${{ runner.os }}-android-sdk-27-x86_64-snapshot-v1
-        env:
-          SEGMENT_DOWNLOAD_TIMEOUT_MINS: 5
-
       - name: Cache Gradle dependencies
         if: ${{ matrix.platform == 'android' }}
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: |
             ~/.gradle/caches
@@ -181,36 +81,50 @@ jobs:
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: 3
 
-      - name: Install iOS simulator
-        if: ${{ matrix.platform == 'ios' }}
+      # KVM enables hardware acceleration for the Android emulator on Linux runners.
+      - name: Enable KVM
+        if: ${{ matrix.platform == 'android' }}
         run: |
-          brew tap wix/brew
-          brew install applesimutils
-          brew install watchman
-          brew link --overwrite python@3.11
-          echo "ruby --version"
-          ruby --version
-        continue-on-error: true # brew overwrite step addresses a python install issue: https://github.com/actions/runner-images/issues/8500
-
-      - name: Update CocoaPods
-        if: ${{ matrix.platform == 'ios' }}
-        run: |
-          gem update cocoapods xcodeproj
-          yarn react-native-example ios:pod-install
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Install Android emulator
         if: ${{ matrix.platform == 'android' }}
         run: |
-          echo -e "echo \$ANDROID_HOME"
-          echo $ANDROID_HOME
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "build-tools;33.0.2" "platform-tools" "system-images;android-27;default;x86_64"
-          $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd --name Pixel_5_API_27 --force --device "pixel_5" --abi x86_64 --package "system-images;android-27;default;x86_64"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          # The new avdmanager writes AVDs to $HOME/.config/.android/avd, but the
+          # emulator looks in $ANDROID_AVD_HOME (default $HOME/.android/avd). Pin both
+          # tools to the same directory so the created AVD is actually found, and
+          # persist it via $GITHUB_ENV so the "Start Android emulator" step agrees.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          mkdir -p "$ANDROID_AVD_HOME"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platform-tools" "emulator" "build-tools;33.0.2" "platforms;android-27" "system-images;android-27;default;x86_64"
+          # `--tag` and `--abi` must be passed explicitly: without them avdmanager
+          # prints "Auto-selecting single ABI" and exits 0 WITHOUT creating the AVD.
+          echo "no" | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager --verbose create avd --force --name Pixel_5_API_27 --package "system-images;android-27;default;x86_64" --tag "default" --abi "x86_64" --device "pixel_5"
+          # Fail fast (instead of waiting 420s for a boot that can't happen) if the AVD was not created.
+          echo "Available AVDs:"
+          $ANDROID_HOME/emulator/emulator -list-avds
+          if ! $ANDROID_HOME/emulator/emulator -list-avds | grep -qx "Pixel_5_API_27"; then
+            echo "::error::AVD Pixel_5_API_27 was not created by avdmanager"
+            $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager list avd || true
+            exit 1
+          fi
 
-      - name: Start Android emulator (cold boot - first run)
-        if: ${{ matrix.platform == 'android' && steps.android-cache.outputs.cache-hit != 'true' }}
+      - name: Start Android emulator
+        if: ${{ matrix.platform == 'android' }}
         run: |
-          $ANDROID_HOME/emulator/emulator -avd Pixel_5_API_27 -port ${{ env.EMULATOR_PORT }} -no-boot-anim -no-audio -no-snapshot-load -gpu host -accel on &
-          $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [[ -z $(getprop sys.boot_completed | tr -d '\r') ]]; do sleep 1; done; input keyevent 82'
+          # Headless launch with software GPU (swiftshader) + KVM; this is the
+          # reliable CI combination on Linux runners.
+          $ANDROID_HOME/emulator/emulator -avd Pixel_5_API_27 -port ${{ env.EMULATOR_PORT }} -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader_indirect -accel on -camera-back none &
+          if ! timeout 420 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [[ -z $(getprop sys.boot_completed | tr -d '\r') ]]; do sleep 1; done; input keyevent 82'; then
+            echo "::error::Android emulator did not reach sys.boot_completed within 420s; failing fast instead of hanging until the 6h limit"
+            $ANDROID_HOME/platform-tools/adb devices
+            exit 1
+          fi
           $ANDROID_HOME/platform-tools/adb devices
           # disable spell checker
           $ANDROID_HOME/platform-tools/adb shell settings put secure spell_checker_enabled 0
@@ -218,19 +132,12 @@ jobs:
           $ANDROID_HOME/platform-tools/adb shell settings put global window_animation_scale 0.0
           $ANDROID_HOME/platform-tools/adb shell settings put global transition_animation_scale 0.0
           $ANDROID_HOME/platform-tools/adb shell settings put global animator_duration_scale 0.0
-          # Save snapshot for future runs
-          $ANDROID_HOME/platform-tools/adb emu avd snapshot save default_boot
-
-      - name: Start Android emulator (from snapshot - cached)
-        if: ${{ matrix.platform == 'android' && steps.android-cache.outputs.cache-hit == 'true' }}
-        run: |
-          $ANDROID_HOME/emulator/emulator -avd Pixel_5_API_27 -port ${{ env.EMULATOR_PORT }} -no-boot-anim -no-audio -snapshot default_boot -gpu host -accel on &
-          $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [[ -z $(getprop sys.boot_completed | tr -d '\r') ]]; do sleep 1; done; input keyevent 82'
-          $ANDROID_HOME/platform-tools/adb devices
 
       - name: Create MegaApp ${{ env.MEGA_APP_NAME }} and run build on NodeJS ${{ matrix.node-version }}
-        run: npm run setup:${{matrix.framework}}:${{matrix.build-tool}} -- --name ${{ env.MEGA_APP_NAME }} --platform ${{matrix.platform}} --tag ${{inputs.dist-tag}} --framework-version ${{matrix.framework-version.value}} --build-tool-version ${{matrix.build-tool-version}}
+        run: npm run setup:${{matrix.framework}}:${{matrix.build-tool}} -- --name ${{ env.MEGA_APP_NAME }} --platform ${{matrix.platform}} --tag "$UI_TAG" --framework-version ${{matrix.framework-version.value}} --build-tool-version ${{matrix.build-tool-version}}
         shell: bash
+        env:
+          UI_TAG: ${{ inputs.ui-version || inputs.dist-tag }}
         working-directory: build-system-tests
 
       - name: Detect Mega App Error in Log

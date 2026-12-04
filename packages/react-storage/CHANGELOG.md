@@ -1,5 +1,218 @@
 # @aws-amplify/ui-react-storage
 
+## 3.18.5
+
+### Patch Changes
+
+- [#7218](https://github.com/aws-amplify/amplify-ui/pull/7218) [`69ea41577794dc7a0c69046aa5bbcfe051864b4c`](https://github.com/aws-amplify/amplify-ui/commit/69ea41577794dc7a0c69046aa5bbcfe051864b4c) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage-browser): allow paging to loaded items past the current page, such as search results and the last item of a `pageSize * n + 1` location
+
+  `LocationDetailView`, `LocationsView` and the Copy destination folder picker now report a next page when loaded items extend past the current page, not only when a `nextToken` is present. Previously the last item in a location was unreachable when the first list request over-fetched by one item and no folder object was filtered out, and search results past the first page were unreachable because a search loads every match and returns no `nextToken`.
+
+- Updated dependencies [[`c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62`](https://github.com/aws-amplify/amplify-ui/commit/c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62)]:
+  - @aws-amplify/ui@6.15.8
+  - @aws-amplify/ui-react@6.15.8
+  - @aws-amplify/ui-react-core@3.6.8
+
+## 3.18.4
+
+### Patch Changes
+
+- [#7164](https://github.com/aws-amplify/amplify-ui/pull/7164) [`f5325b0e7028b6543b2d99519f033680d9a8367e`](https://github.com/aws-amplify/amplify-ui/commit/f5325b0e7028b6543b2d99519f033680d9a8367e) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage-browser): harden the download service worker fetch handling
+
+  Three fixes to the zip-download service worker:
+
+  - Fail fast with a `410` when no stream is stored for a download id, instead of
+    returning and falling through to the network — where the URL 404s and Chrome
+    hangs with no error. A miss means the worker restarted and lost the stream, or
+    the id is stale.
+  - Keep the worker alive across the acknowledgement → navigation → fetch gap. The
+    message handler now holds the worker via `event.waitUntil` until the matching
+    fetch consumes the stream. A safety cap drops and cancels a stream that is
+    never fetched: a short inactivity window refreshed by the page's keepalive
+    ping (so an in-progress or prompt-blocked download is not cut off), bounded by
+    an absolute ceiling so an abandoned navigation cannot pin the worker or leak
+    the stream for the life of the tab.
+  - Pass through a request for the worker's own script
+    (`/amplify-storage-download/download-sw.js`) so only real `<download-id>`
+    requests get the stream-or-410 treatment.
+
+- [#7165](https://github.com/aws-amplify/amplify-ui/pull/7165) [`2af63222c00eed68bd00032e86f3a230cfdb47a9`](https://github.com/aws-amplify/amplify-ui/commit/2af63222c00eed68bd00032e86f3a230cfdb47a9) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage-browser): route the zip-download trigger by browser engine
+
+  The multi-file zip download delivered its stream to the download service worker
+  with a single mechanism — a top-level `<a download>` navigation — which does not
+  work the same across engines. Chromium does not route a top-level `<a download>`
+  navigation to the uncontrolled, narrow-scope download worker (it hangs), and
+  WebKit (Safari) never routes to it at all.
+
+  The handler now detects the browser engine and routes accordingly:
+
+  - **Chromium** triggers the download via an in-scope hidden `<iframe>`
+    navigation (the worker's `Content-Disposition` supplies the filename), with
+    listener- and timeout-based cleanup of the iframe.
+  - **Firefox** keeps the top-level `<a download>` navigation.
+  - **Safari and unknown engines** skip the worker entirely and fall back to
+    in-memory blob collection.
+
+- [#7163](https://github.com/aws-amplify/amplify-ui/pull/7163) [`66ddf22c80465dfa0816d9d935f556caaffe61f0`](https://github.com/aws-amplify/amplify-ui/commit/66ddf22c80465dfa0816d9d935f556caaffe61f0) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage-browser): match the download service worker by scope pathname
+
+  The multi-file zip download looked up its service worker with
+  `getRegistration('/amplify-storage-download/')`, which returns the registration
+  whose scope is the longest prefix of the given URL. On an origin that also
+  registers a root `/` service worker, that root registration is always a prefix,
+  so when the download worker was never registered the lookup returned the root
+  worker instead. The handler treated it as a live download worker and skipped the
+  in-memory blob fallback, so the download silently failed. This affected any page
+  on such an origin, not only a page served at `/`. The handler now enumerates
+  registrations and matches the scope pathname exactly, so a root worker is no
+  longer mistaken for the download worker and the blob fallback fires whenever the
+  download worker is genuinely absent.
+
+## 3.18.3
+
+### Patch Changes
+
+- Updated dependencies [[`b92a307a2b13e62f93ebccbf9f2c96159d665fe0`](https://github.com/aws-amplify/amplify-ui/commit/b92a307a2b13e62f93ebccbf9f2c96159d665fe0)]:
+  - @aws-amplify/ui@6.15.7
+  - @aws-amplify/ui-react@6.15.7
+  - @aws-amplify/ui-react-core@3.6.7
+
+## 3.18.2
+
+### Patch Changes
+
+- [#7115](https://github.com/aws-amplify/amplify-ui/pull/7115) [`31c1f1c734f28d941a400a5116a03e03f42aec3f`](https://github.com/aws-amplify/amplify-ui/commit/31c1f1c734f28d941a400a5116a03e03f42aec3f) Thanks [@mwellmn](https://github.com/mwellmn)! - fix(storage): surface non-OK responses (e.g. 403 Glacier) as errors during multi-file download instead of writing the error response body into the zip
+
+## 3.18.1
+
+### Patch Changes
+
+- Updated dependencies [[`733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea`](https://github.com/aws-amplify/amplify-ui/commit/733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea), [`d1f6570056abb7e1aa116f7da81df18ef687b129`](https://github.com/aws-amplify/amplify-ui/commit/d1f6570056abb7e1aa116f7da81df18ef687b129)]:
+  - @aws-amplify/ui-react-core@3.6.6
+  - @aws-amplify/ui@6.15.6
+  - @aws-amplify/ui-react@6.15.6
+
+## 3.18.0
+
+### Minor Changes
+
+- [#7046](https://github.com/aws-amplify/amplify-ui/pull/7046) [`25e8d96a4c8bee19409cf44f2df7856b52e56260`](https://github.com/aws-amplify/amplify-ui/commit/25e8d96a4c8bee19409cf44f2df7856b52e56260) Thanks [@bobbor](https://github.com/bobbor)! - feat(storage): folder download support in StorageBrowser
+
+  Enable downloading folders (and mixed file/folder selections) from the
+  `StorageBrowser` download action. Previously the download button was disabled
+  whenever the selection contained a folder.
+
+  Folders are expanded to their files at the view level before the download
+  runs: the `DownloadView` lists folder contents on open (with a "listing
+  folder contents" state), so the resolved files render as rows and the archive
+  is only dispatched once every selected folder is fully enumerated. Each file
+  preserves its folder-relative path inside the zip. A single-folder selection
+  names the archive after that folder; other selections use the longest common
+  ancestor directory of the downloaded files. Building on the service worker
+  streaming download, the zip transfer itself uses constant memory; folder
+  enumeration holds the file listing in memory and is capped at 5000 files per
+  download, above which the download is blocked with a message instead of
+  producing a truncated archive.
+
+  Also: individual expanded files can be removed from the pending download,
+  enumeration can be cancelled or retried, and empty/errored enumerations are
+  surfaced without starting a partial download.
+
+- [#7044](https://github.com/aws-amplify/amplify-ui/pull/7044) [`51bb14dfdc4209938dd17480a967218585f8c8d4`](https://github.com/aws-amplify/amplify-ui/commit/51bb14dfdc4209938dd17480a967218585f8c8d4) Thanks [@bobbor](https://github.com/bobbor)! - feat(storage): service worker streaming zip download
+
+  Replace the in-memory blob-based zip download with a service worker streaming
+  architecture for `StorageBrowser` multi-file downloads. Files are streamed
+  sequentially into a zip archive delivered via a service worker, removing the
+  memory ceiling of the previous blob approach. Falls back to blob collection
+  when the service worker is unavailable (unsupported browser, missing file, or
+  insecure context).
+
+  Note: per-file progress is now reported download-only by design — it reflects
+  bytes read from S3, not zip finalization. Because entries are stored without
+  compression (`level: 0`), the write/finalization phase is near-instant, so
+  progress transitions directly from downloading to complete without a separate
+  "zipping"/finishing phase.
+
+### Patch Changes
+
+- Updated dependencies [[`21fa602576b12fa59c0101b52eff8551d778352e`](https://github.com/aws-amplify/amplify-ui/commit/21fa602576b12fa59c0101b52eff8551d778352e), [`379f6c05bf36d0341de36441097ddb7984151e9c`](https://github.com/aws-amplify/amplify-ui/commit/379f6c05bf36d0341de36441097ddb7984151e9c)]:
+  - @aws-amplify/ui@6.15.5
+  - @aws-amplify/ui-react@6.15.5
+  - @aws-amplify/ui-react-core@3.6.5
+
+## 3.17.3
+
+### Patch Changes
+
+- [#6979](https://github.com/aws-amplify/amplify-ui/pull/6979) [`8cf492af8d58998de165c9bd0d56a05e3b2a1f46`](https://github.com/aws-amplify/amplify-ui/commit/8cf492af8d58998de165c9bd0d56a05e3b2a1f46) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(storage-browser): bump `aws-amplify` peer to `^6.17.0` for group permissions fix
+
+- Updated dependencies [[`3b0710ffddf12cf46315c231fcf2f5d0523e9551`](https://github.com/aws-amplify/amplify-ui/commit/3b0710ffddf12cf46315c231fcf2f5d0523e9551), [`a6470c163288a6dcd928959d41b4cf74e71ddd27`](https://github.com/aws-amplify/amplify-ui/commit/a6470c163288a6dcd928959d41b4cf74e71ddd27)]:
+  - @aws-amplify/ui-react@6.15.4
+  - @aws-amplify/ui@6.15.4
+  - @aws-amplify/ui-react-core@3.6.4
+
+## 3.17.2
+
+### Patch Changes
+
+- [#6926](https://github.com/aws-amplify/amplify-ui/pull/6926) [`112f8f1c01ab346b864953176b5b02d41989c672`](https://github.com/aws-amplify/amplify-ui/commit/112f8f1c01ab346b864953176b5b02d41989c672) Thanks [@bobbor](https://github.com/bobbor)! - feat(storage-browser): improve download
+
+- Updated dependencies [[`00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53`](https://github.com/aws-amplify/amplify-ui/commit/00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53), [`aea51618abe852ffedd4375a592cffb976880a66`](https://github.com/aws-amplify/amplify-ui/commit/aea51618abe852ffedd4375a592cffb976880a66)]:
+  - @aws-amplify/ui@6.15.3
+  - @aws-amplify/ui-react-core@3.6.3
+  - @aws-amplify/ui-react@6.15.3
+
+## 3.17.1
+
+### Patch Changes
+
+- Updated dependencies [[`d7c34c609830395d09f078902de1c17aa5674d5f`](https://github.com/aws-amplify/amplify-ui/commit/d7c34c609830395d09f078902de1c17aa5674d5f)]:
+  - @aws-amplify/ui@6.15.2
+  - @aws-amplify/ui-react@6.15.2
+  - @aws-amplify/ui-react-core@3.6.2
+
+## 3.17.0
+
+### Minor Changes
+
+- [#6790](https://github.com/aws-amplify/amplify-ui/pull/6790) [`4c3f8259533c1d448a3ee090960c9f6d972a4b10`](https://github.com/aws-amplify/amplify-ui/commit/4c3f8259533c1d448a3ee090960c9f6d972a4b10) Thanks [@ahmedhamouda78](https://github.com/ahmedhamouda78)! - added support for custom page size via a new pageSize prop
+
+### Patch Changes
+
+- Updated dependencies [[`8b2d38cd9da29d159c26070299b4ac4b97419b82`](https://github.com/aws-amplify/amplify-ui/commit/8b2d38cd9da29d159c26070299b4ac4b97419b82)]:
+  - @aws-amplify/ui@6.15.1
+  - @aws-amplify/ui-react@6.15.1
+  - @aws-amplify/ui-react-core@3.6.1
+
+## 3.16.0
+
+### Minor Changes
+
+- [#6834](https://github.com/aws-amplify/amplify-ui/pull/6834) [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(storage-browser): Folder deletion.
+
+### Patch Changes
+
+- [#6845](https://github.com/aws-amplify/amplify-ui/pull/6845) [`a003cb5507d973834e83f5bd908ebcfb78eff1b8`](https://github.com/aws-amplify/amplify-ui/commit/a003cb5507d973834e83f5bd908ebcfb78eff1b8) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(react-storage): handle empty string prefix in controlled mode
+
+- Updated dependencies [[`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9)]:
+  - @aws-amplify/ui-react-core@3.6.0
+  - @aws-amplify/ui-react@6.15.0
+  - @aws-amplify/ui@6.15.0
+
+## 3.15.0
+
+### Minor Changes
+
+- [#6746](https://github.com/aws-amplify/amplify-ui/pull/6746) [`e45b1fe43edf3e61606ce2e4c8abf2c37973268a`](https://github.com/aws-amplify/amplify-ui/commit/e45b1fe43edf3e61606ce2e4c8abf2c37973268a) Thanks [@bobbor](https://github.com/bobbor)! - feat(storage-manager): add multi-file zipdownload
+
+- [#6775](https://github.com/aws-amplify/amplify-ui/pull/6775) [`b55d7114c4361bcbf9698308e68854c6cfae1f1f`](https://github.com/aws-amplify/amplify-ui/commit/b55d7114c4361bcbf9698308e68854c6cfae1f1f) Thanks [@Simone319](https://github.com/Simone319)! - deduplicate storage browser locations which have broader permissions
+
+### Patch Changes
+
+- Updated dependencies [[`25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7`](https://github.com/aws-amplify/amplify-ui/commit/25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7), [`167714536a6dbe43f918b5c8f3a46afb6f9c66fb`](https://github.com/aws-amplify/amplify-ui/commit/167714536a6dbe43f918b5c8f3a46afb6f9c66fb)]:
+  - @aws-amplify/ui@6.14.0
+  - @aws-amplify/ui-react-core@3.5.0
+  - @aws-amplify/ui-react@6.14.0
+
 ## 3.14.0
 
 ### Minor Changes

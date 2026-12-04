@@ -1,5 +1,97 @@
 # @aws-amplify/ui
 
+## 6.15.8
+
+### Patch Changes
+
+- [#7205](https://github.com/aws-amplify/amplify-ui/pull/7205) [`c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62`](https://github.com/aws-amplify/amplify-ui/commit/c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(ui): allow Rolldown and esbuild to tree-shake unused Authenticator translation dictionaries
+
+  `i18n/dictionaries` now re-exports the per-language dictionaries instead of copying each one with an object spread. Rolldown (the default bundler in Vite 8) and esbuild kept those top-level spreads as possible side effects, so every language dictionary ended up in the bundle even when `translations` was never imported. The exported dictionaries and `translations` are unchanged.
+
+## 6.15.7
+
+### Patch Changes
+
+- [#7152](https://github.com/aws-amplify/amplify-ui/pull/7152) [`b92a307a2b13e62f93ebccbf9f2c96159d665fe0`](https://github.com/aws-amplify/amplify-ui/commit/b92a307a2b13e62f93ebccbf9f2c96159d665fe0) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(liveness): size FaceLivenessDetector to fill its host container
+
+  - Redraw the liveness oval when the video element resizes (e.g. modal open animations, responsive layouts)
+  - Fill the width and height of a host container with a definite height (e.g. a modal body); the camera is scaled to fill and cropped on the sides by at most 30% so the oval stays visible
+  - Do not reserve space for the hidden photosensitivity warning when the start screen is disabled
+  - Position the freshness color overlay relative to its own box so it renders correctly inside transformed modal dialogs
+  - Keep the camera area at least 200px tall in hosts shorter than the detector's content
+
+## 6.15.6
+
+### Patch Changes
+
+- [#7083](https://github.com/aws-amplify/amplify-ui/pull/7083) [`733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea`](https://github.com/aws-amplify/amplify-ui/commit/733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea) Thanks [@vishwakt](https://github.com/vishwakt)! - fix(authenticator): apply UI provided `config` and `services` when signing out before the Authenticator is rendered
+
+  `setup.initConfig` handles `SIGN_OUT`, so signing out before the UI sends `INIT` moved the machine past setup configured with defaults, and it settled on `signIn`. `useAuthenticatorInitMachine` only sent `INIT` on the `setup` route, so every prop passed to the `Authenticator` was ignored. The machine now accepts `INIT` until the UI has configured it, and the UI sends `INIT` on any route other than `idle`.
+
+- [#7111](https://github.com/aws-amplify/amplify-ui/pull/7111) [`d1f6570056abb7e1aa116f7da81df18ef687b129`](https://github.com/aws-amplify/amplify-ui/commit/d1f6570056abb7e1aa116f7da81df18ef687b129) Thanks [@vishwakt](https://github.com/vishwakt)! - fix(authenticator): handle SIGN_OUT while resolving the current user
+
+  The `idle` and `getCurrentUser` states only handled their invoke result, so a `SIGN_OUT` arriving while `handleGetCurrentUser` was in flight was silently dropped. Signing out during startup could leave the machine `authenticated` with a stale user, and `useAuthenticator().signOut()` was a no-op until the machine left `idle`. Both states now transition to `signOut`, which cancels the in-flight invoke so a stale user cannot be applied.
+
+## 6.15.5
+
+### Patch Changes
+
+- [#7055](https://github.com/aws-amplify/amplify-ui/pull/7055) [`21fa602576b12fa59c0101b52eff8551d778352e`](https://github.com/aws-amplify/amplify-ui/commit/21fa602576b12fa59c0101b52eff8551d778352e) Thanks [@ahmedhamouda78](https://github.com/ahmedhamouda78)! - fix(ui): render locale-correct punctuation in Authenticator delivery messages (i18n)
+
+  `getDeliveryMessageText` joined the translated delivery-message fragments with a
+  hardcoded ASCII period, producing incorrect punctuation for locales whose
+  sentence terminator differs — e.g. Japanese and Chinese (which use the
+  ideographic full stop `。`) and Thai (which uses none). The terminator is now
+  derived from the script of the surrounding translated copy, so each locale
+  renders its own punctuation.
+
+  This is an internal change with no public API impact: no translation keys are
+  added or changed, the `translate()` signature is unchanged, existing customer
+  vocabulary overrides on the documented keys keep working, and English output is
+  byte-identical. Fixes #6966.
+
+## 6.15.4
+
+### Patch Changes
+
+- [#6789](https://github.com/aws-amplify/amplify-ui/pull/6789) [`a6470c163288a6dcd928959d41b4cf74e71ddd27`](https://github.com/aws-amplify/amplify-ui/commit/a6470c163288a6dcd928959d41b4cf74e71ddd27) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(authenticator): redirect to sign-in after account confirmation
+
+## 6.15.3
+
+### Patch Changes
+
+- [#6947](https://github.com/aws-amplify/amplify-ui/pull/6947) [`00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53`](https://github.com/aws-amplify/amplify-ui/commit/00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53) Thanks [@soberm](https://github.com/soberm)! - fix(deps): bump lodash from 4.17.23 to 4.18.1
+
+- [#6916](https://github.com/aws-amplify/amplify-ui/pull/6916) [`aea51618abe852ffedd4375a592cffb976880a66`](https://github.com/aws-amplify/amplify-ui/commit/aea51618abe852ffedd4375a592cffb976880a66) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix: add spacing between modal list items.
+
+## 6.15.2
+
+### Patch Changes
+
+- [#6868](https://github.com/aws-amplify/amplify-ui/pull/6868) [`d7c34c609830395d09f078902de1c17aa5674d5f`](https://github.com/aws-amplify/amplify-ui/commit/d7c34c609830395d09f078902de1c17aa5674d5f) Thanks [@ahmedhamouda78](https://github.com/ahmedhamouda78)! - fix(authenticator): set completion step after passkey prompt to prevent showing sign-in form
+
+## 6.15.1
+
+### Patch Changes
+
+- [#6853](https://github.com/aws-amplify/amplify-ui/pull/6853) [`8b2d38cd9da29d159c26070299b4ac4b97419b82`](https://github.com/aws-amplify/amplify-ui/commit/8b2d38cd9da29d159c26070299b4ac4b97419b82) Thanks [@sarayev](https://github.com/sarayev)! - fix(authenticator): exclude username from user attributes in force change password flow
+
+## 6.15.0
+
+### Minor Changes
+
+- [#6834](https://github.com/aws-amplify/amplify-ui/pull/6834) [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(storage-browser): Folder deletion.
+
+## 6.14.0
+
+### Minor Changes
+
+- [#6783](https://github.com/aws-amplify/amplify-ui/pull/6783) [`167714536a6dbe43f918b5c8f3a46afb6f9c66fb`](https://github.com/aws-amplify/amplify-ui/commit/167714536a6dbe43f918b5c8f3a46afb6f9c66fb) Thanks [@ahmedhamouda78](https://github.com/ahmedhamouda78)! - Add passwordless authentication support
+
+### Patch Changes
+
+- [#6212](https://github.com/aws-amplify/amplify-ui/pull/6212) [`25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7`](https://github.com/aws-amplify/amplify-ui/commit/25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7) Thanks [@PaulVPrivateaser](https://github.com/PaulVPrivateaser)! - fix some authenticator translations for French and Spanish
+
 ## 6.13.0
 
 ### Minor Changes
@@ -1761,7 +1853,6 @@
   UI: add design tokens for collection and searchfield
 
   ### Searchfield Tokens added
-
   - --amplify-components-searchfield-color
   - --amplify-components-searchfield-button-color
   - --amplify-components-searchfield-button-active-background-color
@@ -1778,7 +1869,6 @@
   - --amplify-components-searchfield-button-hover-color
 
   ### Collection tokens added
-
   - --amplify-components-collection-pagination-current-color
   - --amplify-components-collection-pagination-current-background-color
   - --amplify-components-collection-pagination-button-color
@@ -2329,7 +2419,6 @@
   Basic
 
   ## Implementation
-
   - Added 37 new React primitive components such as Button, TextField, Alert that are the building blocks to create consistency across connected components.
   - Added Theming API to allow global and component-override theming. Theme structure uses design tokens including borderWidth, colors, fonts, fontSizes, fontWeights, LineHeights, opacities and breakpoints.
   - Documentation: https://ui.docs.amplify.aws/components
@@ -2341,7 +2430,6 @@
   _See: [RFC: Authenticator@next](https://github.com/aws-amplify/amplify-ui/discussions/200)_
 
   ## Goals
-
   - **Zero-config** – The Authenticator automatically infers Amplify CLI & Admin UI settings to work out-of-the-box.
 
     Run `amplify pull` with the latest CLI whenever your backend changes, and the Authenticator automatically reflects the correct login mechanism, social providers, & more.

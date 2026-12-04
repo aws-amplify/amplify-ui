@@ -1,6 +1,6 @@
 {
   "name": "@aws-amplify/ui-react-storage",
-  "version": "3.14.0",
+  "version": "3.18.5",
   "main": "dist/index.js",
   "module": "dist/esm/index.mjs",
   "exports": {
@@ -20,6 +20,9 @@
     "./styles.css": "./dist/styles.css"
   },
   "types": "dist/types/index.d.ts",
+  "bin": {
+    "copy-serviceworker": "./bin/copy-serviceworker.js"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -28,12 +31,14 @@
   },
   "files": [
     "dist",
+    "bin",
     "LICENSE",
     "browser"
   ],
   "scripts": {
     "build": "yarn build:rollup",
     "build:rollup": "rollup --config",
+    "build:watch": "rollup -c -w",
     "check:esm": "node --input-type=module --eval 'import \"@aws-amplify/ui-react-storage\"'",
     "clean": "rimraf dist node_modules",
     "dev": "yarn build:rollup --watch",
@@ -42,21 +47,23 @@
     "size": "yarn size-limit",
     "test": "jest",
     "test:watch": "yarn test --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.sw.json --noEmit"
   },
   "dependencies": {
-    "@aws-amplify/ui": "6.13.0",
-    "@aws-amplify/ui-react": "6.13.2",
-    "@aws-amplify/ui-react-core": "3.4.7",
-    "tslib": "^2.5.2"
+    "@aws-amplify/ui": "6.15.8",
+    "@aws-amplify/ui-react": "6.15.8",
+    "@aws-amplify/ui-react-core": "3.6.8",
+    "tslib": "^2.5.2",
+    "@zip.js/zip.js": "^2.7.53"
   },
   "peerDependencies": {
-    "aws-amplify": "^6.14.3",
+    "aws-amplify": "^6.17.0",
     "react": "^16.14 || ^17 || ^18 || ^19",
     "react-dom": "^16.14 || ^17 || ^18 || ^19"
   },
   "devDependencies": {
-    "@types/node": "^18.19.50"
+    "@types/node": "^18.19.50",
+    "node-fetch": "~3.3.2"
   },
   "sideEffects": [
     "dist/**/*.css"
@@ -66,7 +73,7 @@
       "name": "createStorageBrowser",
       "path": "dist/esm/browser.mjs",
       "import": "{ createStorageBrowser }",
-      "limit": "70 kB",
+      "limit": "133 kB",
       "ignore": [
         "@aws-amplify/storage"
       ]
@@ -75,7 +82,7 @@
       "name": "StorageBrowser",
       "path": "dist/esm/index.mjs",
       "import": "{ StorageBrowser }",
-      "limit": "93 kB"
+      "limit": "157 kB"
     },
     {
       "name": "FileUploader",

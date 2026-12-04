@@ -26,27 +26,43 @@ import {
 } from './actors';
 
 import { defaultServices } from './defaultServices';
+import { getAvailableAuthMethods } from './utils';
 
 export type AuthenticatorMachineOptions = AuthContext['config'] & {
   services?: AuthContext['services'];
 };
 
-const getActorContext = (context: AuthContext, defaultStep?: InitialStep) => ({
-  ...context.actorDoneData,
-  step: context?.actorDoneData?.step ?? defaultStep,
+const getActorContext = (context: AuthContext, defaultStep?: InitialStep) => {
+  const availableAuthMethods = getAvailableAuthMethods(
+    context.passwordlessCapabilities,
+    context.config?.passwordless?.hiddenAuthMethods
+  );
 
-  // initialize empty objects on actor start
-  formValues: {},
-  touched: {},
-  validationError: {},
+  // Determine effective preferred challenge: component prop takes precedence over backend config
+  const preferredChallenge =
+    context.config?.passwordless?.preferredAuthMethod ??
+    context.passwordlessCapabilities?.preferredChallenge;
 
-  // values included on `context.config` that should be available in actors
-  formFields: context.config?.formFields,
-  loginMechanisms: context.config?.loginMechanisms,
-  passwordSettings: context.config?.passwordSettings,
-  signUpAttributes: context.config?.signUpAttributes,
-  socialProviders: context.config?.socialProviders,
-});
+  return {
+    ...context.actorDoneData,
+    step: context?.actorDoneData?.step ?? defaultStep,
+
+    // initialize empty objects on actor start
+    formValues: {},
+    touched: {},
+    validationError: {},
+
+    // values included on `context.config` that should be available in actors
+    formFields: context.config?.formFields,
+    loginMechanisms: context.config?.loginMechanisms,
+    passwordSettings: context.config?.passwordSettings,
+    signUpAttributes: context.config?.signUpAttributes,
+    socialProviders: context.config?.socialProviders,
+    availableAuthMethods,
+    preferredChallenge,
+    passwordless: context.config?.passwordless,
+  };
+};
 
 const { choose, stop } = xStateActions;
 
@@ -95,6 +111,9 @@ export function createAuthenticatorMachine(
             onDone: { actions: 'setUser', target: 'setup' },
             onError: { target: 'setup' },
           },
+          // handle a sign out occurring while `handleGetCurrentUser` is in flight,
+          // exiting cancels the invoke so a stale user cannot be applied
+          on: { SIGN_OUT: '#authenticator.signOut' },
         },
         setup: {
           initial: 'initConfig',
@@ -140,6 +159,7 @@ export function createAuthenticatorMachine(
             },
             onError: { target: '#authenticator.setup' },
           },
+          on: { SIGN_OUT: '#authenticator.signOut' },
         },
         signInActor: {
           initial: 'spawnActor',
@@ -154,6 +174,8 @@ export function createAuthenticatorMachine(
           },
           on: {
             FORGOT_PASSWORD: 'forgotPasswordActor',
+            SELECT_METHOD: { actions: 'forwardToActor' },
+            SHOW_AUTH_METHODS: { actions: 'forwardToActor' },
             SIGN_IN: 'signInActor',
             SIGN_UP: 'signUpActor',
             'done.invoke.signInActor': [
@@ -291,6 +313,14 @@ export function createAuthenticatorMachine(
         },
       },
       on: {
+        // `SIGN_OUT` handled by `setup.initConfig` moves the machine past setup without
+        // the UI ever sending `INIT`, leaving it configured with defaults. Accept `INIT`
+        // late so a subsequently rendered UI can still apply its `config` and `services`.
+        INIT: {
+          cond: 'shouldInitialize',
+          actions: 'configure',
+          target: '#authenticator.setup.getConfig',
+        },
         SIGN_IN_WITH_REDIRECT: { target: '#authenticator.getCurrentUser' },
         CHANGE: { actions: 'forwardToActor' },
         BLUR: { actions: 'forwardToActor' },
@@ -321,6 +351,8 @@ export function createAuthenticatorMachine(
           }),
         }),
         applyAmplifyConfig: assign({
+          passwordlessCapabilities: (_, { data: cliConfig }) =>
+            cliConfig.passwordlessCapabilities,
           config(context, { data: cliConfig }) {
             // Prefer explicitly configured settings over default CLI values\
             const {
@@ -331,6 +363,7 @@ export function createAuthenticatorMachine(
               formFields: _formFields,
               passwordSettings = cliConfig.passwordFormat ??
                 ({} as PasswordSettings),
+              passwordless,
             } = context.config;
 
             // By default, Cognito assumes `username`, so there isn't a different username attribute like `email`.
@@ -346,6 +379,7 @@ export function createAuthenticatorMachine(
               initialState,
               loginMechanisms,
               passwordSettings,
+              passwordless,
               signUpAttributes,
               socialProviders,
             };
@@ -402,6 +436,7 @@ export function createAuthenticatorMachine(
           return {
             services: { ...defaultServices, ...customServices },
             config,
+            hasInitialized: true,
           };
         }),
         setHasSetup: assign({ hasSetup: true }),
@@ -413,6 +448,10 @@ export function createAuthenticatorMachine(
         isInitialStateResetPassword: ({ config }) =>
           config.initialState === 'forgotPassword',
         shouldSetup: ({ hasSetup }) => !hasSetup,
+        // `hasSetup` prevents the late `INIT` from interrupting `idle`, which must
+        // resolve `handleGetCurrentUser` before the machine leaves it
+        shouldInitialize: ({ hasSetup, hasInitialized }) =>
+          hasSetup && !hasInitialized,
         hasUser: ({ user }) => {
           return !!user;
         },

@@ -1,4 +1,10 @@
-import { Component, HostBinding, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  ViewEncapsulation,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 import {
   authenticatorTextUtil,
@@ -13,6 +19,7 @@ const { getForgotPasswordText, getSignInText } = authenticatorTextUtil;
   standalone: false,
   templateUrl: './sign-in.component.html',
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class SignInComponent {
   @HostBinding('attr.data-amplify-authenticator-signin') dataAttr = '';
@@ -21,7 +28,7 @@ export class SignInComponent {
   public signInButtonText = getSignInText();
   public sortedFormFields: FormFieldsArray;
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

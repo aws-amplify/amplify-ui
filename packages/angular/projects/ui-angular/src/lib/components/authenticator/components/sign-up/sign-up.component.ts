@@ -1,4 +1,9 @@
-import { Component, HostBinding } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { AuthenticatorService } from '../../../../services/authenticator.service';
 import { getFormDataFromEvent, authenticatorTextUtil } from '@aws-amplify/ui';
 
@@ -8,6 +13,7 @@ const { getCreateAccountText } = authenticatorTextUtil;
   selector: 'amplify-sign-up',
   standalone: false,
   templateUrl: './sign-up.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class SignUpComponent {
   @HostBinding('attr.data-amplify-authenticator-signup') dataAttr = '';
@@ -15,7 +21,7 @@ export class SignUpComponent {
   // translated texts
   public createAccountText = getCreateAccountText();
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

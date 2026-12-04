@@ -14,6 +14,7 @@ import {
   CustomFilePreview,
   CustomUIFilePreview,
   ComponentOverride,
+  Pagination,
 } from './examples'
 
 
@@ -27,7 +28,7 @@ import {
 
 ## Overview
 
-Storage Browser for Amazon S3 is an open source component that you can add to your web applications to provide your end users with a simple, graphical interface to work with data stored in Amazon S3. With Storage Browser for S3, you can provide authorized end users access to easily browse, download, upload, copy, and delete data in S3 directly from your own applications. It also supports file preview for images, videos, and text files.
+Storage Browser for Amazon S3 is an open source component that you can add to your web applications to provide your end users with a simple, graphical interface to work with data stored in Amazon S3. With Storage Browser for S3, you can provide authorized end users access to easily browse, download, upload, copy, and delete data in S3 directly from your own applications. This includes deleting both individual files and entire folders with their contents. It also supports file preview for images, videos, and text files.
 
 End users work with S3 _locations_ within the Storage Browser interface. _Locations_ are S3 buckets or prefixes that you authorize end users to access using Amazon S3 Access Grants or Identity and Access Management (IAM) policies, depending on your use case. When the Storage Browser component is first rendered, it will show the LocationsView which displays only the locations you have granted them access to. Once an end user has selected a location, they can browse the S3 bucket or prefix, and all the data contained further down the S3 resource path, but they cannot browse buckets or prefixes higher up the S3 resource path.
 
@@ -282,7 +283,108 @@ interface Config {
 </ExampleCode>
 </Example>
 
+### Download Service Worker
+
+The `StorageBrowser` component uses a [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) to enable streaming zip downloads for multi-file selections. On supported browser engines this streams the zip directly to disk rather than assembling it in memory, so large batches download without memory limitations. Browsers that cannot route to the service worker (notably Safari and iOS) fall back to assembling the zip in memory — see [How it works](#how-it-works) for the per-engine behavior.
+
+#### Setup
+
+The service worker file must be served from your application's public directory. The `@aws-amplify/ui-react-storage` package includes a CLI tool to copy it for you:
+
+<Example>
+<ExampleCode>
+```bash
+npx @aws-amplify/ui-react-storage copy-serviceworker public
+```
+</ExampleCode>
+</Example>
+
+This copies `download-sw.js` into `<target>/amplify-storage-download/download-sw.js`, making it available under the service worker's scope path.
+
+#### Framework setup
+
+**Next.js / Vite / Create React App:**
+
+Run the copy command once after installing the package. The file will be served automatically from the `public/` folder.
+
+**Amplify Hosting (amplify.yml):**
+
+Add the copy step to your build spec so the service worker is available on every deploy:
+
+<Example>
+<ExampleCode>
+```yaml
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npx @aws-amplify/ui-react-storage copy-serviceworker public
+    build:
+      commands:
+        - npm run build
+```
+</ExampleCode>
+</Example>
+
+**npm scripts (recommended):**
+
+Add it to your `postinstall` or `prebuild` script so it stays up to date automatically:
+
+<Example>
+<ExampleCode>
+```json
+{
+  "scripts": {
+    "prebuild": "npx @aws-amplify/ui-react-storage copy-serviceworker public"
+  }
+}
+```
+</ExampleCode>
+</Example>
+
+#### How it works
+
+When a user downloads multiple files, the `StorageBrowser` component:
+
+1. Registers the service worker at `/amplify-storage-download/download-sw.js` with scope `/amplify-storage-download/`
+2. Streams each file from S3 into a zip archive
+3. Delivers the zip using the mechanism that the user's browser engine can route to the service worker
+
+How step 3 works depends on the browser engine:
+
+| Browser engine | Delivery | Streamed to disk? |
+| --- | --- | --- |
+| Chromium (Chrome, Edge, Opera, Samsung Internet, Android Chrome) | In-scope hidden `<iframe>` navigation to the service worker | Yes |
+| Firefox / Gecko (desktop and Android) | Top-level `<a download>` navigation to the service worker | Yes |
+| Safari, all iOS browsers (including Chrome, Firefox, and Edge on iOS), and any unrecognized engine | In-memory blob | No — assembled in memory |
+
+On the streaming paths (Chromium and Firefox) the zip is written directly to disk, so there is no practical size limit. On the blob path (Safari / iOS / unknown engines) the entire zip is held in memory before the download starts, so very large multi-file batches can exhaust memory on those browsers.
+
+If the service worker is not available (e.g., missing file or an insecure context), the component also falls back to the in-memory blob download.
+
+<Message colorTheme="warning" variation="filled" heading="Content Security Policy">
+The Chromium streaming path triggers the download through a same-origin `<iframe>`. If your app sets a `Content-Security-Policy`, allow same-origin frames with `frame-src 'self'` (or an equivalent `child-src`/`default-src 'self'`). Without it, the iframe navigation is blocked and the download silently fails to start in Chromium browsers.
+</Message>
+
+<Message colorTheme="info" variation="filled" heading="Service Worker scope">
+The service worker is registered with scope `/amplify-storage-download/`. It only intercepts requests within this scope and does not affect other parts of your application.
+</Message>
+
 ## Customization
+
+### Pagination
+
+Control the number of items displayed per page in file and folder listings using the `pageSize` prop. Defaults to 100 items per page.
+
+<Example>
+  <Pagination />
+  <ExampleCode>
+    ```jsx file=./examples/Pagination.tsx
+    ```
+  </ExampleCode>
+</Example>
+
+The `pageSize` applies to the Locations, Location Detail, and Upload views. The value must be a positive integer; invalid values fall back to the default with a console warning.
 
 ### Theming
 
@@ -331,6 +433,7 @@ You can override any of the default components used in Storage Browser by passin
 
 **Available Components to Override:**
 - `ActionCancel`
+- `ActionConfirmationModal`
 - `ActionDestination`
 - `ActionExit`
 - `ActionStart`
@@ -916,6 +1019,7 @@ interface LocationDetailViewState {
   isSearchingSubfolders: boolean;
   location: LocationState;
   areAllFilesSelected: boolean;
+  dataItems: LocationItemData[] | undefined;
   fileDataItems: FileDataItem[] | undefined;
   hasFiles: boolean;
   message: string | undefined;
@@ -933,7 +1037,7 @@ interface LocationDetailViewState {
   onNavigateHome: () => void;
   onPaginate: (page: number) => void;
   onDownload: (fileItem: FileDataItem) => void;
-  onSelect: (isSelected: boolean, fileItem: FileData) => void;
+  onSelect: (isSelected: boolean, item: LocationItemData) => void;
   onSelectAll: () => void;
   onSearch: () => void;
   onSearchClear: () => void;
@@ -1076,9 +1180,24 @@ interface CopyViewState {
 
 ### Delete view
 
+<Message colorTheme="warning" variation="filled" heading="Folder deletion requirement">
+Folder deletion functionality requires aws-amplify package version 6.16.0 or later.
+</Message>
+
 #### Delete view state
 
 ```ts
+interface ActionConfirmationModalProps {
+  isOpen: boolean;
+  title: string;
+  message: string;
+  content?: React.ReactNode;
+  onConfirm: () => void;
+  onCancel: () => void;
+  confirmLabel: string;
+  cancelLabel: string;
+}
+
 interface DeleteViewState {
   isProcessing: boolean;
   isProcessingComplete: boolean;
@@ -1089,6 +1208,9 @@ interface DeleteViewState {
   onTaskRemove?: (task: Task<DeleteHandlerData>) => void;
   statusCounts: StatusCounts;
   tasks: Task<DeleteHandlerData>[];
+  onConfirmDelete: () => void;
+  onCancelConfirmation: () => void;
+  confirmationModal: ActionConfirmationModalProps;
 }
 ```
 
@@ -1096,6 +1218,7 @@ interface DeleteViewState {
 
 * `<StorageBrowser.DeleteView.Provider />`
 * `<StorageBrowser.DeleteView.Cancel />`
+* `<StorageBrowser.DeleteView.ConfirmationModal />`
 * `<StorageBrowser.DeleteView.Exit />`
 * `<StorageBrowser.DeleteView.Message />`
 * `<StorageBrowser.DeleteView.Start />`

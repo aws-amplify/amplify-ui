@@ -10,6 +10,7 @@ import {
   LivenessInterpreter,
 } from '../../types';
 import * as helpers from '../../utils';
+import * as livenessUtils from '../../utils/liveness';
 import {
   mockBlazeFace,
   mockCameraDevice,
@@ -265,6 +266,23 @@ describe('Liveness Machine', () => {
     expect(mockComponentProps.onUserCancel).toHaveBeenCalledTimes(1);
   });
 
+  it('should stop camera tracks on CANCEL when stream is active', async () => {
+    transitionToCameraCheck(service);
+    await flushPromises(); // let camera initialize so videoMediaStream is set
+
+    service.send('CANCEL');
+    await flushPromises();
+
+    expect(service.state.value).toStrictEqual({
+      initCamera: 'waitForDOMAndCameraDetails',
+    });
+    expect(mockComponentProps.onUserCancel).toHaveBeenCalledTimes(1);
+
+    // freezeStream should stop the camera tracks on cancel
+    const tracks = mockVideoMediaStream.getTracks();
+    expect(tracks[0].stop).toHaveBeenCalled();
+  });
+
   describe('cameraCheck', () => {
     it('should reach waitForDOMAndCameraDetails state on checkVirtualCameraAndGetStream success', async () => {
       transitionToCameraCheck(service);
@@ -396,6 +414,54 @@ describe('Liveness Machine', () => {
         LivenessErrorState.DEFAULT_CAMERA_NOT_FOUND_ERROR
       );
 
+      localService.stop();
+    });
+
+    it('should NOT throw DEFAULT_CAMERA_NOT_FOUND_ERROR when localStorage deviceId is stale', async () => {
+      const staleDeviceId = 'stale-device-id';
+      const localStorageMock: Record<string, string> = {
+        AmplifyLivenessCameraId: staleDeviceId,
+      };
+      jest
+        .spyOn(Storage.prototype, 'getItem')
+        .mockImplementation((key: string) => localStorageMock[key] ?? null);
+      jest
+        .spyOn(Storage.prototype, 'removeItem')
+        .mockImplementation((key: string) => {
+          delete localStorageMock[key];
+        });
+      jest
+        .spyOn(Storage.prototype, 'setItem')
+        .mockImplementation((key: string, value: string) => {
+          localStorageMock[key] = value;
+        });
+
+      // With ideal constraint, getUserMedia should succeed with fallback device
+      mockNavigatorMediaDevices.getUserMedia.mockResolvedValueOnce(
+        mockVideoMediaStream
+      );
+      mockNavigatorMediaDevices.enumerateDevices.mockResolvedValueOnce([
+        mockCameraDevice,
+      ]);
+
+      const localService = interpret(machine);
+      transitionToCameraCheck(localService);
+
+      await flushPromises();
+
+      expect(localService.state.value).toStrictEqual({
+        initCamera: 'waitForDOMAndCameraDetails',
+      });
+
+      expect(mockNavigatorMediaDevices.getUserMedia).toHaveBeenCalledWith({
+        video: {
+          ...mockVideoConstraints,
+          deviceId: { ideal: staleDeviceId },
+        },
+        audio: false,
+      });
+
+      jest.restoreAllMocks();
       localService.stop();
     });
 
@@ -581,6 +647,94 @@ describe('Liveness Machine', () => {
   });
 
   describe('recording', () => {
+    describe('VIDEO_RESIZED', () => {
+      it('should recompute the scale factor and redraw the oval', async () => {
+        mockedHelpers.getVideoScaleFactor.mockReturnValue(1);
+        await transitionToRecording(service);
+        await flushPromises(); // detectInitialFaceAndDrawOval
+
+        expect(service.state.context.ovalAssociatedParams!.scaleFactor).toBe(1);
+        mockedHelpers.drawLivenessOvalInCanvas.mockClear();
+        mockedHelpers.resizeCanvasToDisplaySize.mockClear();
+
+        // host container grows after the oval was drawn
+        mockedHelpers.getVideoScaleFactor.mockReturnValue(1.5);
+        const stateBeforeResize = service.state.value;
+        service.send({ type: 'VIDEO_RESIZED' });
+
+        expect(service.state.value).toEqual(stateBeforeResize);
+        expect(service.state.context.ovalAssociatedParams!.scaleFactor).toBe(
+          1.5
+        );
+        expect(mockedHelpers.resizeCanvasToDisplaySize).toHaveBeenCalledWith(
+          mockCanvasEl
+        );
+        expect(mockedHelpers.drawLivenessOvalInCanvas).toHaveBeenCalledTimes(1);
+        expect(mockedHelpers.drawLivenessOvalInCanvas).toHaveBeenCalledWith({
+          canvas: mockCanvasEl,
+          oval: mockOvalDetails,
+          scaleFactor: 1.5,
+          videoEl: mockVideoEl,
+        });
+      });
+
+      it('should use the current scale factor for each freshness color frame', async () => {
+        const flashColors = livenessMachine.options.services!
+          .flashColors as unknown as (context: any) => Promise<unknown>;
+        const fillOverlaySpy = jest
+          .spyOn(livenessUtils, 'fillOverlayCanvasFractional')
+          .mockImplementation(() => {});
+        const scales = [1, 2];
+        const colorSequenceDisplay = {
+          startSequences: jest.fn(async ({ onSequenceColorChange }: any) => {
+            // the host container resizes between two color frames
+            scales.forEach((scale) => {
+              mockedHelpers.getVideoScaleFactor.mockReturnValue(scale);
+              onSequenceColorChange({
+                sequenceColor: 'rgb(0,0,0)',
+                prevSequenceColor: 'rgb(255,255,255)',
+                heightFraction: 0.5,
+              });
+            });
+            return true;
+          }),
+        };
+
+        await flashColors({
+          challengeId: 'challenge-id',
+          colorSequenceDisplay,
+          freshnessColorAssociatedParams: {
+            freshnessColorsComplete: false,
+            freshnessColorEl: mockFreshnessColorEl,
+          },
+          livenessStreamProvider: { dispatchStreamEvent: jest.fn() },
+          // stale value captured when the oval was drawn
+          ovalAssociatedParams: {
+            ovalDetails: mockOvalDetails,
+            scaleFactor: 1,
+          },
+          videoAssociatedParams: { videoEl: mockVideoEl },
+        });
+
+        expect(
+          fillOverlaySpy.mock.calls.map(([params]) => params.scaleFactor)
+        ).toEqual([1, 2]);
+        fillOverlaySpy.mockRestore();
+      });
+
+      it('should not redraw the oval outside of recording', async () => {
+        await transitionToNotRecording(service);
+        await flushPromises(); // notRecording: 'waitForSessionInfo'
+        expect(service.state.value).toEqual('start');
+        mockedHelpers.drawLivenessOvalInCanvas.mockClear();
+
+        service.send({ type: 'VIDEO_RESIZED' });
+
+        expect(service.state.value).toEqual('start');
+        expect(mockedHelpers.drawLivenessOvalInCanvas).not.toHaveBeenCalled();
+      });
+    });
+
     describe('FaceMovementAndLightChallenge', () => {
       it('should handle timeout during recording as expected', async () => {
         await transitionToRecording(service);

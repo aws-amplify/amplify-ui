@@ -1,6 +1,6 @@
 {
   "name": "@aws-amplify/ui",
-  "version": "6.13.0",
+  "version": "6.15.8",
   "main": "dist/index.js",
   "module": "dist/esm/index.mjs",
   "exports": {
@@ -19,6 +19,7 @@
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css"
   },
+  "eslint": "./eslint.config.js",
   "types": "dist/types/index.d.ts",
   "license": "Apache-2.0",
   "repository": {
@@ -37,7 +38,7 @@
     "check:esm": "node --input-type=module --eval 'import \"@aws-amplify/ui\"'",
     "clean": "rimraf dist node_modules",
     "dev": "yarn build --watch",
-    "lint": "yarn typecheck && eslint src --ext .js,.ts,.tsx",
+    "lint": "yarn typecheck && eslint src",
     "prebuild": "rimraf dist",
     "test": "jest",
     "test:watch": "yarn test --watch",
@@ -45,7 +46,7 @@
   },
   "dependencies": {
     "csstype": "^3.1.1",
-    "lodash": "4.17.23",
+    "lodash": "4.18.1",
     "tslib": "^2.5.2"
   },
   "peerDependencies": {
@@ -62,8 +63,8 @@
     "@types/lodash": "^4.14.170",
     "@types/webpack-env": "^1.16.2",
     "autoprefixer": "^10.3.1",
-    "glob": "^10.5.0",
-    "postcss": "^8.4.31",
+    "glob": "^14.0.2",
+    "postcss": "^8.5.18",
     "sass": "^1.35.2",
     "style-dictionary": "3.9.1",
     "ts-node": "^10.9.1"

@@ -1,4 +1,9 @@
-import { Component, Input } from '@angular/core';
+import {
+  Component,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import {
   translate,
   countryDialCodes,
@@ -12,6 +17,7 @@ import { AuthenticatorService } from '../../../../services/authenticator.service
   selector: 'amplify-form-field',
   standalone: false,
   templateUrl: './form-field.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class FormFieldComponent {
   @Input() name: string; // name of the input field
@@ -21,7 +27,7 @@ export class FormFieldComponent {
   public countryDialCodesValue = countryDialCodes;
   public errorId = nanoid(12);
 
-  constructor(private authenticator: AuthenticatorService) {}
+  private authenticator = inject(AuthenticatorService);
 
   get ariaDescribedBy(): string | undefined {
     return this.hasError() ? this.errorId : undefined;
@@ -39,11 +45,11 @@ export class FormFieldComponent {
   }
 
   isPasswordField(): boolean {
-    return this.formField.type === 'password';
+    return this.formField?.type === 'password';
   }
 
   isPhoneField(): boolean {
-    return this.formField.type === 'tel';
+    return this.formField?.type === 'tel';
   }
 
   hasError(): boolean {

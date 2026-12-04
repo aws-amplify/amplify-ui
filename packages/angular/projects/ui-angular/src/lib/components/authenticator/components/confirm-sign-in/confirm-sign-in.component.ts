@@ -1,4 +1,10 @@
-import { Component, HostBinding, OnInit } from '@angular/core';
+import {
+  Component,
+  HostBinding,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import {
   FormFieldsArray,
   getActorContext,
@@ -15,6 +21,7 @@ const { getConfirmText, getBackToSignInText, getChallengeText } =
   selector: 'amplify-confirm-sign-in',
   standalone: false,
   templateUrl: './confirm-sign-in.component.html',
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ConfirmSignInComponent implements OnInit {
   @HostBinding('attr.data-amplify-authenticator-confirmsignin') dataAttr = '';
@@ -25,7 +32,7 @@ export class ConfirmSignInComponent implements OnInit {
   public backToSignInText = getBackToSignInText();
   public sortedFormFields: FormFieldsArray;
 
-  constructor(public authenticator: AuthenticatorService) {}
+  authenticator = inject(AuthenticatorService);
 
   public get context(): AuthenticatorService['slotContext'] {
     return this.authenticator.slotContext;

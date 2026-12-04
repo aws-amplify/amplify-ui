@@ -1,7 +1,7 @@
 import { copyHandler } from '../copy';
 import { createFolderHandler } from '../createFolder';
 import { deleteHandler } from '../delete';
-import { downloadHandler } from '../download';
+import { composedDownloadHandler } from '../composedDownloadHandler';
 import { listLocationItemsHandler } from '../listLocationItems';
 import { uploadHandler } from '../upload';
 import { defaultHandlers } from '../defaults';
@@ -12,7 +12,7 @@ describe('defaultHandlers', () => {
       copy: copyHandler,
       createFolder: createFolderHandler,
       delete: deleteHandler,
-      download: downloadHandler,
+      download: composedDownloadHandler,
       listLocationItems: listLocationItemsHandler,
       upload: uploadHandler,
     });

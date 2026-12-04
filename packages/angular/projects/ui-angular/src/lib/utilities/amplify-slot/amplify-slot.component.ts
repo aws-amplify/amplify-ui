@@ -4,6 +4,8 @@ import {
   HostBinding,
   Input,
   TemplateRef,
+  ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import { CustomComponentsService } from '../../services/custom-components.service';
 
@@ -11,6 +13,7 @@ import { CustomComponentsService } from '../../services/custom-components.servic
   selector: 'amplify-slot',
   templateUrl: './amplify-slot.component.html',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class AmplifySlotComponent implements AfterContentInit {
   @Input() name: string;
@@ -21,7 +24,7 @@ export class AmplifySlotComponent implements AfterContentInit {
   public overridingComponent: TemplateRef<unknown>;
   public isOverriden = false;
 
-  constructor(private propService: CustomComponentsService) {}
+  private propService = inject(CustomComponentsService);
 
   ngAfterContentInit(): void {
     const { customComponents } = this.propService;

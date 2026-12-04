@@ -1,5 +1,167 @@
 # @aws-amplify/ui-react-liveness
 
+## 3.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62`](https://github.com/aws-amplify/amplify-ui/commit/c0cccad2cc6db1c9be2df4381d7eb089c8ac4f62)]:
+  - @aws-amplify/ui@6.15.8
+  - @aws-amplify/ui-react@6.15.8
+
+## 3.7.0
+
+### Minor Changes
+
+- [#7153](https://github.com/aws-amplify/amplify-ui/pull/7153) [`646d717d4b14ca170c77cedaccef00adbd162ada`](https://github.com/aws-amplify/amplify-ui/commit/646d717d4b14ca170c77cedaccef00adbd162ada) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(liveness): add `components.CancelButton` to replace or hide (`null`) the cancel button, and end the session with the user cancel close code when FaceLivenessDetector is unmounted while recording
+
+### Patch Changes
+
+- [#7152](https://github.com/aws-amplify/amplify-ui/pull/7152) [`b92a307a2b13e62f93ebccbf9f2c96159d665fe0`](https://github.com/aws-amplify/amplify-ui/commit/b92a307a2b13e62f93ebccbf9f2c96159d665fe0) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(liveness): size FaceLivenessDetector to fill its host container
+
+  - Redraw the liveness oval when the video element resizes (e.g. modal open animations, responsive layouts)
+  - Fill the width and height of a host container with a definite height (e.g. a modal body); the camera is scaled to fill and cropped on the sides by at most 30% so the oval stays visible
+  - Do not reserve space for the hidden photosensitivity warning when the start screen is disabled
+  - Position the freshness color overlay relative to its own box so it renders correctly inside transformed modal dialogs
+  - Keep the camera area at least 200px tall in hosts shorter than the detector's content
+
+- Updated dependencies [[`b92a307a2b13e62f93ebccbf9f2c96159d665fe0`](https://github.com/aws-amplify/amplify-ui/commit/b92a307a2b13e62f93ebccbf9f2c96159d665fe0)]:
+  - @aws-amplify/ui@6.15.7
+  - @aws-amplify/ui-react@6.15.7
+
+## 3.6.9
+
+### Patch Changes
+
+- Updated dependencies [[`733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea`](https://github.com/aws-amplify/amplify-ui/commit/733fd63bab9befbdbe1b00b2d7f61c4eb91d42ea), [`d1f6570056abb7e1aa116f7da81df18ef687b129`](https://github.com/aws-amplify/amplify-ui/commit/d1f6570056abb7e1aa116f7da81df18ef687b129)]:
+  - @aws-amplify/ui@6.15.6
+  - @aws-amplify/ui-react@6.15.6
+
+## 3.6.8
+
+### Patch Changes
+
+- [#7069](https://github.com/aws-amplify/amplify-ui/pull/7069) [`daa76aec4ffe2c0ed8cd381c54e4e95feff8097c`](https://github.com/aws-amplify/amplify-ui/commit/daa76aec4ffe2c0ed8cd381c54e4e95feff8097c) Thanks [@pranavosu](https://github.com/pranavosu)! - Widen `@aws-sdk/client-rekognitionstreaming` to `^3.974.0` and `@aws-sdk/util-format-url` to `^3.972.37`. The previous exact pin on `3.967.0` transitively pinned `@aws-sdk/core@3.967.0` -> `@aws-sdk/xml-builder@3.965.0` -> `fast-xml-parser@5.2.5`, which consumers could not override without a forced resolution and which triggers scanner findings for CVE-2026-26278 and CVE-2026-25896. From `3.974.0` onward the SDK ranges its own `@aws-sdk/core` dependency, which resolves to a `@aws-sdk/xml-builder` that no longer depends on `fast-xml-parser` at all, and future SDK patches now flow through without another pin bump.
+
+- [#6962](https://github.com/aws-amplify/amplify-ui/pull/6962) [`379f6c05bf36d0341de36441097ddb7984151e9c`](https://github.com/aws-amplify/amplify-ui/commit/379f6c05bf36d0341de36441097ddb7984151e9c) Thanks [@ashuvssut](https://github.com/ashuvssut)! - Fix Metro warnings by explicitly exporting dist CSS entrypoints in package.json. Added `./dist/styles.css` export aliases to prevent Metro from implicitly falling back to file-based resolution.
+
+- Updated dependencies [[`21fa602576b12fa59c0101b52eff8551d778352e`](https://github.com/aws-amplify/amplify-ui/commit/21fa602576b12fa59c0101b52eff8551d778352e), [`379f6c05bf36d0341de36441097ddb7984151e9c`](https://github.com/aws-amplify/amplify-ui/commit/379f6c05bf36d0341de36441097ddb7984151e9c)]:
+  - @aws-amplify/ui@6.15.5
+  - @aws-amplify/ui-react@6.15.5
+
+## 3.6.7
+
+### Patch Changes
+
+- [#7005](https://github.com/aws-amplify/amplify-ui/pull/7005) [`3e28d0d60c45095e30d31dc39211975ad59cd23d`](https://github.com/aws-amplify/amplify-ui/commit/3e28d0d60c45095e30d31dc39211975ad59cd23d) Thanks [@pranavosu](https://github.com/pranavosu)! - fix(react-liveness): add onError handlers and model load timeout to prevent silent stuck state
+
+  Previously, if the BlazeFace model or WASM backend failed to load, the
+  `detectFace` service would throw but the state machine had no `onError`
+  handler for the `detectFaceBeforeStart`, `detectFaceDistanceBeforeRecording`,
+  or `initializeLivenessStream` states. XState would silently stay stuck in that
+  state forever without firing the `onError` callback.
+
+  Additionally, if the CDN request for model assets stalled without rejecting,
+  `modelLoadingPromise` would hang indefinitely with no timeout.
+
+  This change:
+
+  - Adds `onError` transitions to `detectFaceBeforeStart`,
+    `detectFaceDistanceBeforeRecording`, and `initializeLivenessStream` states
+  - Removes the silent catch around `modelLoadingPromise` so model load failures
+    properly propagate as errors instead of causing a downstream TypeError
+  - Adds a 10s timeout to `triggerModelLoading()` so stalled network requests
+    reject instead of hanging forever
+
+- [#7007](https://github.com/aws-amplify/amplify-ui/pull/7007) [`6b22524afa8eacaa5bc945418a1a4e89e36da638`](https://github.com/aws-amplify/amplify-ui/commit/6b22524afa8eacaa5bc945418a1a4e89e36da638) Thanks [@pranavosu](https://github.com/pranavosu)! - fix(react-liveness): clear model load timeout timer on rejection
+
+  The model loading timeout introduced previously only cleared the timer
+  when `loadModels()` resolved (via `.then()`). If `loadModels()` rejected
+  (e.g. a fast CDN failure or WASM compile error), the 10s timer was left
+  running, leaking until it fired. Switched to `.finally()` so the timer is
+  cleared on both resolve and reject paths.
+
+- [#7006](https://github.com/aws-amplify/amplify-ui/pull/7006) [`87b2e20949e5b8083ef63c11965f1e322f3416d1`](https://github.com/aws-amplify/amplify-ui/commit/87b2e20949e5b8083ef63c11965f1e322f3416d1) Thanks [@pranavosu](https://github.com/pranavosu)! - fix(react-liveness): buffer WebSocket messages to prevent dropped server events
+
+  The `CustomWebSocketFetchHandler` async iterator used a single `resolve`
+  function that was initialized as a no-op. If the server sent messages before
+  the consumer called `.next()` on the iterator, those messages were silently
+  dropped. This caused intermittent hangs where the `ServerSessionInformationEvent`
+  was lost and the state machine polled `waitForSessionInfo` forever.
+
+  This change replaces the single resolve/reject pattern with a proper message
+  queue that buffers incoming WebSocket messages until the consumer is ready to
+  receive them.
+
+## 3.6.6
+
+### Patch Changes
+
+- [#6998](https://github.com/aws-amplify/amplify-ui/pull/6998) [`d5c132cf5af7092343d8eadfe19cf5e578cf159e`](https://github.com/aws-amplify/amplify-ui/commit/d5c132cf5af7092343d8eadfe19cf5e578cf159e) Thanks [@pranavosu](https://github.com/pranavosu)! - fix(react-liveness): fire onError on server-initiated WebSocket close codes
+
+## 3.6.5
+
+### Patch Changes
+
+- [#6970](https://github.com/aws-amplify/amplify-ui/pull/6970) [`9ade838ec307d9a5094784c83afb673cb3dad4ad`](https://github.com/aws-amplify/amplify-ui/commit/9ade838ec307d9a5094784c83afb673cb3dad4ad) Thanks [@soberm](https://github.com/soberm)! - fix(liveness): use ideal constraint for localStorage camera ID to prevent stale deviceId errors
+
+- Updated dependencies [[`3b0710ffddf12cf46315c231fcf2f5d0523e9551`](https://github.com/aws-amplify/amplify-ui/commit/3b0710ffddf12cf46315c231fcf2f5d0523e9551), [`a6470c163288a6dcd928959d41b4cf74e71ddd27`](https://github.com/aws-amplify/amplify-ui/commit/a6470c163288a6dcd928959d41b4cf74e71ddd27)]:
+  - @aws-amplify/ui-react@6.15.4
+  - @aws-amplify/ui@6.15.4
+
+## 3.6.4
+
+### Patch Changes
+
+- Updated dependencies [[`00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53`](https://github.com/aws-amplify/amplify-ui/commit/00c6b6cb4d0dfe4f6389b70da04acdb3f70bde53), [`aea51618abe852ffedd4375a592cffb976880a66`](https://github.com/aws-amplify/amplify-ui/commit/aea51618abe852ffedd4375a592cffb976880a66)]:
+  - @aws-amplify/ui@6.15.3
+  - @aws-amplify/ui-react@6.15.3
+
+## 3.6.3
+
+### Patch Changes
+
+- [#6911](https://github.com/aws-amplify/amplify-ui/pull/6911) [`e15a05b8771b74f6ddfc94acf9b049542c5e0290`](https://github.com/aws-amplify/amplify-ui/commit/e15a05b8771b74f6ddfc94acf9b049542c5e0290) Thanks [@osama-rizk](https://github.com/osama-rizk)! - fix(react-liveness): bundle @mediapipe/face_detection for Vite 8.0.0 compatibility
+
+## 3.6.2
+
+### Patch Changes
+
+- [#6896](https://github.com/aws-amplify/amplify-ui/pull/6896) [`e51fdca297119e0f694e6fc8e89d1e7c32915cba`](https://github.com/aws-amplify/amplify-ui/commit/e51fdca297119e0f694e6fc8e89d1e7c32915cba) Thanks [@pranavosu](https://github.com/pranavosu)! - fix(liveness): stop camera stream on user cancel
+
+- Updated dependencies [[`d7c34c609830395d09f078902de1c17aa5674d5f`](https://github.com/aws-amplify/amplify-ui/commit/d7c34c609830395d09f078902de1c17aa5674d5f)]:
+  - @aws-amplify/ui@6.15.2
+  - @aws-amplify/ui-react@6.15.2
+
+## 3.6.1
+
+### Patch Changes
+
+- Updated dependencies [[`8b2d38cd9da29d159c26070299b4ac4b97419b82`](https://github.com/aws-amplify/amplify-ui/commit/8b2d38cd9da29d159c26070299b4ac4b97419b82)]:
+  - @aws-amplify/ui@6.15.1
+  - @aws-amplify/ui-react@6.15.1
+
+## 3.6.0
+
+### Minor Changes
+
+- [#6834](https://github.com/aws-amplify/amplify-ui/pull/6834) [`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9) Thanks [@osama-rizk](https://github.com/osama-rizk)! - feat(storage-browser): Folder deletion.
+
+### Patch Changes
+
+- Updated dependencies [[`0401829108ffae82db4fa776c96e8d0075a591b9`](https://github.com/aws-amplify/amplify-ui/commit/0401829108ffae82db4fa776c96e8d0075a591b9)]:
+  - @aws-amplify/ui-react@6.15.0
+  - @aws-amplify/ui@6.15.0
+
+## 3.5.1
+
+### Patch Changes
+
+- [#6744](https://github.com/aws-amplify/amplify-ui/pull/6744) [`d4160ac8c74a02f4c2ab026cb563ff226dd7dd20`](https://github.com/aws-amplify/amplify-ui/commit/d4160ac8c74a02f4c2ab026cb563ff226dd7dd20) Thanks [@bobbor](https://github.com/bobbor)! - feat: Add nextjs 16 compatibility.
+
+- Updated dependencies [[`25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7`](https://github.com/aws-amplify/amplify-ui/commit/25cf1983b7ecf91f7ab7bb1c2cb76a4df252fdf7), [`167714536a6dbe43f918b5c8f3a46afb6f9c66fb`](https://github.com/aws-amplify/amplify-ui/commit/167714536a6dbe43f918b5c8f3a46afb6f9c66fb)]:
+  - @aws-amplify/ui@6.14.0
+  - @aws-amplify/ui-react@6.14.0
+
 ## 3.5.0
 
 ### Minor Changes

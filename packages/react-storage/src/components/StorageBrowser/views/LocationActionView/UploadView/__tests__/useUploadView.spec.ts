@@ -10,6 +10,11 @@ import { useUploadView } from '../useUploadView';
 jest.mock('../../../../fileItems');
 jest.mock('../../../../store');
 jest.mock('../../../../useAction');
+jest.mock('../../../../configuration', () => ({
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
+  ...(jest.requireActual('../../../../configuration') as object),
+  usePaginationConfig: () => ({ pageSize: 10 }),
+}));
 
 const rootLocation: LocationData = {
   id: 'an-id-👍🏼',
@@ -205,6 +210,43 @@ describe('useUploadView', () => {
     expect(mockStoreDispatch.mock.calls).toEqual([
       [{ type: 'RESET_ACTION_TYPE' }],
     ]);
+  });
+
+  it('reports a next page only while tasks extend past the current page', () => {
+    // the mocked page size is 10, so 11 tasks leave one on page 2
+    const pageSize = 10;
+    const tasks: Task<FileItem>[] = Array.from(
+      { length: pageSize + 1 },
+      (_, index) => ({
+        ...taskOne,
+        data: { ...fileItemOne, id: `id-${index}` },
+        cancel: mockCancel,
+      })
+    );
+    mockUseAction.mockReturnValue([
+      {
+        isProcessing: false,
+        isProcessingComplete: false,
+        reset: jest.fn(),
+        statusCounts: INITIAL_STATUS_COUNTS,
+        tasks,
+      },
+      mockHandleUpload,
+    ]);
+
+    const { result } = renderHook(() => useUploadView());
+
+    expect(result.current.page).toBe(1);
+    expect(result.current.hasNextPage).toBe(true);
+    expect(result.current.highestPageVisited).toBe(2);
+
+    act(() => {
+      result.current.onPaginate(2);
+    });
+
+    expect(result.current.page).toBe(2);
+    expect(result.current.tasks).toHaveLength(1);
+    expect(result.current.hasNextPage).toBe(false);
   });
 
   it('should change preventOverwrite state when onToggleOverwrite callback is called', () => {

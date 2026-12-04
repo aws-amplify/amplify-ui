@@ -7,6 +7,11 @@ on:
       dist-tag:
         required: true
         type: string
+      ui-version:
+        # Exact Amplify UI version to install. Defaults to resolving `dist-tag`.
+        required: false
+        type: string
+        default: ''
     secrets:
       AUTH_E2E_ROLE_ARN:
         required: true
@@ -32,70 +37,81 @@ jobs:
         build-tool: [next, vite]
         build-tool-version: [latest]
         pkg-manager: [npm]
-        node-version: [20]
+        node-version: [24]
         pkg-manager-version: [latest]
         include:
+          # Next.js 14 is the floor for @aws-amplify/ui-react-geo: Next.js 13's
+          # compiler produces a broken client bundle for maplibre-gl v6.
           - framework: react
             framework-version: 18
             build-tool: next
-            build-tool-version: 13
+            build-tool-version: 14
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
+          # Vite 6 is the lowest Vite major still supported upstream; v5 and
+          # below are end-of-life (see https://vite.dev/releases). Vite 3's
+          # default build target pinned `safari13`, which predates BigInt and
+          # broke esbuild on Amplify's native BigInt literals; v4+ default to a
+          # BigInt-capable target, so no build.target override is needed.
           - framework: react
             framework-version: 18
             build-tool: vite
-            build-tool-version: 3
+            build-tool-version: 6
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
 
           - framework: angular
             framework-version: latest
             build-tool: angular-cli
             build-tool-version: latest
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
+          # Angular 20 is the floor of the @aws-amplify/ui-angular peer range.
+          # Angular 19 reached end of life on 2026-05-19.
           - framework: angular
-            framework-version: 19
+            framework-version: 20
             build-tool: angular-cli
-            build-tool-version: 19
+            build-tool-version: 20
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
 
           - framework: vue
             framework-version: 3 # here use "3" instead of "latest" because .vuerc(preset) doesn't accept "latest" as "vueVersion"
             build-tool: vue-cli
             build-tool-version: latest
             pkg-manager: yarn # vue-cli defualt pkg-manager is yarn. It can't be customized in the preset.json.
-            node-version: 20
+            node-version: 24
           - framework: vue
             framework-version: latest
             build-tool: vite
             build-tool-version: latest
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
+          # Vite 6 is the lowest Vite major still supported upstream
+          # (v5 and below are EOL: https://vite.dev/releases).
           - framework: vue
             framework-version: 3
             build-tool: vite
-            build-tool-version: 3
+            build-tool-version: 6
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
           - framework: vue
             framework-version: latest
             build-tool: nuxt
             build-tool-version: latest
             pkg-manager: npm
-            node-version: 20
+            node-version: 24
 
     env:
       MEGA_APP_NAME: ${{matrix.framework}}-${{ matrix.framework-version }}-${{ matrix.build-tool }}-${{ matrix.build-tool-version }}-ui-${{ inputs.dist-tag }}
 
     steps:
       - name: Checkout Amplify UI
-        uses: actions/checkout@ff7abcd0c3c05ccf6adc123a8cd1fd4fb30fb493 # v4.1.3 https://github.com/actions/checkout/commit/cd7d8d697e10461458bc61a30d094dc601a8b017
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
       - name: Setup Node.js ${{ matrix.node-version }} with ${{ matrix.pkg-manager }}
-        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v4.0.2 https://github.com/actions/setup-node/commit/60edb5dd545a775178f52524783378180af0d1f8
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: ${{ matrix.pkg-manager }}
@@ -104,7 +120,7 @@ jobs:
       - name: Add Amplify CLI
         run: yarn global add @aws-amplify/cli
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502 # v4.0.2 https://github.com/aws-actions/configure-aws-credentials/commit/e3dd6a429d7300a6a4c196c26e071d42e0343502
+        uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # v6.2.3
         with:
           aws-region: us-east-2
           role-to-assume: ${{ secrets.AUTH_E2E_ROLE_ARN }}
@@ -123,16 +139,20 @@ jobs:
       - name: Delete AWS Profile
         run: rm -rf ~/.aws
       - name: Restore cypress runner from Cache
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0 https://github.com/actions/cache/commit/1bd1e32a3bdc45362d1e726936510720a7c30a57
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         id: restore-cypress-cache
         with:
           path: ~/.cache/Cypress
-          key: ${{ runner.os }}-canary-cypress-${{ hashFiles('build-system-tests/e2e/yarn.lock') }}
+          key: ${{ runner.os }}-node24-canary-cypress-${{ hashFiles('build-system-tests/e2e/yarn.lock') }}
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
+      # `--name` pins the app directory to MEGA_APP_NAME; without it setup-mega-app.sh derives the name
+      # from `--tag`, and a dotted exact version is not a valid project name for some CLIs (e.g. `ng new`).
       - name: Create MegaApp ${{ env.MEGA_APP_NAME }} and run build on NodeJS ${{ matrix.node-version }}
-        run: npm run setup:${{ matrix.framework }}:${{matrix.build-tool}} -- --framework-version ${{matrix.framework-version}} --build-tool-version ${{matrix.build-tool-version}} --pkg-manager ${{matrix.pkg-manager}} --tag ${{inputs.dist-tag}}
+        run: npm run setup:${{ matrix.framework }}:${{matrix.build-tool}} -- --framework-version ${{matrix.framework-version}} --build-tool-version ${{matrix.build-tool-version}} --pkg-manager ${{matrix.pkg-manager}} --name ${{ env.MEGA_APP_NAME }} --tag "$UI_TAG"
         shell: bash
+        env:
+          UI_TAG: ${{ inputs.ui-version || inputs.dist-tag }}
         working-directory: build-system-tests
       - name: Install e2e packages
         uses: ./.github/actions/install-with-retries
@@ -146,10 +166,10 @@ jobs:
         # step, so we go ahead and update the cache entry.
       - name: Cache cypress runner
         if: steps.restore-cypress-cache.outputs.cache-hit != 'true'
-        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0 https://github.com/actions/cache/commit/1bd1e32a3bdc45362d1e726936510720a7c30a57
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: ~/.cache/Cypress
-          key: ${{ runner.os }}-canary-cypress-${{ hashFiles('build-system-tests/e2e/yarn.lock') }}
+          key: ${{ runner.os }}-node24-canary-cypress-${{ hashFiles('build-system-tests/e2e/yarn.lock') }}
         env:
           SEGMENT_DOWNLOAD_TIMEOUT_MINS: 1
       - name: Run E2E tests against ${{ env.MEGA_APP_NAME }} example
@@ -166,7 +186,7 @@ jobs:
           TAGS: '@${{ matrix.framework }}'
 
       - name: Upload videos and screenshots
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v4.5.0 https://github.com/actions/upload-artifact/commit/65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ failure() && steps.e2e.outcome != 'success' }}
         with:
           name: canary-cypress-error-${{ env.MEGA_APP_NAME }}
