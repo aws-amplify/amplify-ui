@@ -131,7 +131,16 @@ if [ "$PKG_MANAGER" == 'yarn' ]; then
 else
     if [[ "$FRAMEWORK" == "react-native" ]]; then
         # async-storage v3.0.0+ requires Gradle 7.6.3+, pin to 2.x for compatibility
-        DEPENDENCIES="$TAGGED_UI_FRAMEWORK @aws-amplify/react-native aws-amplify @react-native-community/netinfo @react-native-async-storage/async-storage@^2.2.0 react-native-get-random-values@1.11.0 react-native-url-polyfill @react-native-community/cli@20.1.1"
+        DEPENDENCIES="$TAGGED_UI_FRAMEWORK @aws-amplify/react-native aws-amplify @react-native-community/netinfo @react-native-async-storage/async-storage@^2.2.0 react-native-get-random-values@1.11.0 react-native-url-polyfill"
+
+        # The React Native CLI template for 0.89+ installs @react-native-community/cli 21, which
+        # registers the platform commands (run-android, log-android) itself, and no longer lists
+        # the cli-platform-* packages that CLI 20 needs to find them. Keep the template's CLI there.
+        if [[ "$BUILD_TOOL" == "cli" && ( "$FRAMEWORK_VERSION" == "latest" || ! "$FRAMEWORK_VERSION" < "0.89" ) ]]; then
+            echo "Keep the @react-native-community/cli version installed by the template"
+        else
+            DEPENDENCIES="$DEPENDENCIES @react-native-community/cli@20.1.1"
+        fi
 
         # react-native-safe-area-context v5 is required for >= 0.74
         if [[ "$FRAMEWORK_VERSION" == "latest" || $FRAMEWORK_VERSION > "0.74" ]]; then
