@@ -8,23 +8,24 @@
       <h3 class="amplify-heading amplify-heading--3">{{ this.headerText }}</h3>
     </amplify-slot>
 
-    <div
-      *ngFor="
-        let unverifiedUserAttribute of unverifiedUserAttributes | keyvalue
-        let i = index;
-      "
-    >
-      <input
-        name="unverifiedAttr"
-        type="radio"
-        [value]="unverifiedUserAttribute.key"
-        [id]="labelId"
-        [checked]="i === 0"
-      />
-      <label [for]="labelId">{{
-        getLabel(unverifiedUserAttribute.key, unverifiedUserAttribute.value)
-      }}</label>
-    </div>
+    @for (
+      unverifiedUserAttribute of unverifiedUserAttributes | keyvalue;
+      track unverifiedUserAttribute;
+      let i = $index
+    ) {
+      <div>
+        <input
+          name="unverifiedAttr"
+          type="radio"
+          [value]="unverifiedUserAttribute.key"
+          [id]="labelId"
+          [checked]="i === 0"
+        />
+        <label [for]="labelId">{{
+          getLabel(unverifiedUserAttribute.key, unverifiedUserAttribute.value)
+        }}</label>
+      </div>
+    }
 
     <button
       amplify-button
@@ -47,9 +48,11 @@
       {{ skipText }}
     </button>
 
-    <amplify-error *ngIf="authenticator.error">
-      {{ authenticator.error }}
-    </amplify-error>
+    @if (authenticator.error) {
+      <amplify-error>
+        {{ authenticator.error }}
+      </amplify-error>
+    }
   </fieldset>
   <amplify-slot name="verify-user-footer" [context]="context"> </amplify-slot>
 </form>

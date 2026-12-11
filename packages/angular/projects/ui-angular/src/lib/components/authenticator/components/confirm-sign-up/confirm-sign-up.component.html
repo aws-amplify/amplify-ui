@@ -38,9 +38,11 @@
       </button>
     </fieldset>
 
-    <amplify-error *ngIf="context.error">
-      {{ authenticator.error }}
-    </amplify-error>
+    @if (context.error) {
+      <amplify-error>
+        {{ authenticator.error }}
+      </amplify-error>
+    }
     <amplify-slot
       name="confirm-sign-up-footer"
       [context]="context"
