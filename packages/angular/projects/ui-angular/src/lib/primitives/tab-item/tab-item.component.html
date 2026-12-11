@@ -6,5 +6,7 @@
   [attr.aria-labelledby]="labelledById"
   [attr.tabindex]="tabIndex"
 >
-  <ng-content *ngIf="active"></ng-content>
+  @if (active) {
+    <ng-content></ng-content>
+  }
 </div>
