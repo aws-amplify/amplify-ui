@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Amplify } from 'aws-amplify';
 import awsExports from './aws-exports';
 
@@ -6,6 +6,7 @@ import awsExports from './aws-exports';
   selector: 'sign-in-with-email',
   standalone: false,
   templateUrl: 'sign-in-with-email.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SignInWithEmailComponent {
   public formFields = {
