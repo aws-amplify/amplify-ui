@@ -19,6 +19,27 @@ describe('useStepper:', () => {
     expect(result.current.shouldDisableIncreaseButton).toBeTruthy();
   });
 
+  it.each([
+    ['isDisabled', { isDisabled: false }],
+    ['isReadOnly', { isReadOnly: false }],
+    ['isDisabled and isReadOnly', { isDisabled: false, isReadOnly: false }],
+  ])(
+    'should disable the buttons at the bounds when %s is explicitly false',
+    (_, flags) => {
+      const atMax = renderHook(() =>
+        useStepper({ label, ...flags, min: 0, max: 10, value: 10 })
+      );
+      expect(atMax.result.current.shouldDisableIncreaseButton).toBe(true);
+      expect(atMax.result.current.shouldDisableDecreaseButton).toBe(false);
+
+      const atMin = renderHook(() =>
+        useStepper({ label, ...flags, min: 0, max: 10, value: 0 })
+      );
+      expect(atMin.result.current.shouldDisableIncreaseButton).toBe(false);
+      expect(atMin.result.current.shouldDisableDecreaseButton).toBe(true);
+    }
+  );
+
   it('should return value and inputValue correctly(controlled)', () => {
     const { result } = renderHook(() => useStepper({ label, value: 10 }));
     expect(result.current.value).toBe(10);
