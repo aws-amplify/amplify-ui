@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Amplify } from 'aws-amplify';
 import awsExports from './aws-exports';
 
@@ -6,6 +6,7 @@ import awsExports from './aws-exports';
   selector: 'custom-sign-up-fields',
   standalone: false,
   templateUrl: 'custom-sign-up-fields.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class CustomSignUpFieldsComponent {
   services = {

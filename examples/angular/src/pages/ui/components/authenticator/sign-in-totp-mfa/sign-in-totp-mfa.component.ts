@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Amplify } from 'aws-amplify';
 
 import awsExports from './aws-exports';
@@ -7,6 +7,7 @@ import awsExports from './aws-exports';
   selector: 'sign-in-totp-mfa',
   standalone: false,
   templateUrl: 'sign-in-totp-mfa.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SignInTOTPMFAComponent {
   public formFields = {
