@@ -1,15 +1,24 @@
 ---
-'@aws-amplify/ui-angular': patch
+'@aws-amplify/ui-angular': major
 '@aws-amplify/ui': patch
 ---
 
-Build `@aws-amplify/ui-angular` with Angular 22 instead of Angular 20. Templates
-now use block control flow (`@if`/`@for`) and the published bundles carry Angular
-22 partial-compilation metadata. The supported range is unchanged: the
-`@angular/core` and `@angular/common` peer dependencies stay at `>= 20.0.0`, and
-the partial linker in Angular 20 and 21 still accepts the emitted declarations.
+`@aws-amplify/ui-angular` now requires Angular 22. Angular 20 and 21 are no
+longer supported, and the `@angular/core` and `@angular/common` peer
+dependencies move from `>= 20.0.0` to `>= 22.0.0`.
+
+Angular 20 is a hard break, not only a policy one. The library is built in
+partial compilation mode, and every component declaration now emits
+`changeDetection: i0.ChangeDetectionStrategy.Eager`, a member Angular 20's
+`ChangeDetectionStrategy` does not have. Angular 20's partial linker rejects it
+with `Unsupported change detection strategy`, so an Angular 20 application
+fails at build time.
+
+Templates in the library now use block control flow (`@if` / `@for`) and the
+published bundles carry Angular 22 partial-compilation metadata. There is no
+API change: no public export, input, output or service signature moves.
 
 `listenToAuthHub` in `@aws-amplify/ui` now declares its return type as
-`() => void` rather than inferring Amplify's structurally identical
-`StopListenerCallback`, so the emitted declaration no longer references a path
-outside `@aws-amplify/core`'s exports map.
+`() => void` rather than inferring Amplify's `StopListenerCallback`, which is
+defined as exactly `() => void`, so the emitted declaration no longer
+references a path outside `@aws-amplify/core`'s exports map.
