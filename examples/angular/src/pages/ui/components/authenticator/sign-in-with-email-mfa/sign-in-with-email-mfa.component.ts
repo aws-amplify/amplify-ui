@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Amplify } from 'aws-amplify';
 import { AuthenticatorComponent } from '@aws-amplify/ui-angular';
 
@@ -8,6 +8,7 @@ import awsExports from './aws-exports';
   selector: 'app-sign-in-with-email-mfa',
   standalone: false,
   templateUrl: './sign-in-with-email-mfa.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SignInWithEmailMfaComponent {
   public services: AuthenticatorComponent['services'] = {

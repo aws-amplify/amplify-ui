@@ -8,11 +8,15 @@
     "declaration": false,
     "downlevelIteration": true,
     "experimentalDecorators": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
     "module": "ES2022",
     "esModuleInterop": true,
+    /* TypeScript 6 enables `strict` by default; this library has never compiled
+       under it. Adopting it is separate work, not part of an Angular bump. */
+    "strict": false,
+    "ignoreDeprecations": "6.0",
     "skipLibCheck": true,
     "paths": {}
   },
