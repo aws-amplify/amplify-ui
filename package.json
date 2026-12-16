@@ -188,7 +188,12 @@
     "**/editorconfig/minimatch": "^11.0.12",
     "**/ignore-walk/minimatch": "^11.0.12",
     "**/@tufjs/models/minimatch": "^11.0.12",
-    "**/find-cypress-specs/minimatch": "^11.0.12"
+    "**/find-cypress-specs/minimatch": "^11.0.12",
+    "**/@cucumber/cucumber/semver": "^7.8.6",
+    "**/@angular/cli/semver": "^7.8.6",
+    "**/@angular/build/semver": "^7.8.6",
+    "**/@angular-devkit/build-angular/semver": "^7.8.6",
+    "**/@angular-eslint/schematics/semver": "^7.8.6"
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.7.0",
