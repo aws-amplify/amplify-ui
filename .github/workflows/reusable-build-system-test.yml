@@ -66,12 +66,11 @@ jobs:
             build-tool-version: latest
             pkg-manager: npm
             node-version: 24
-          # Angular 20 is the floor of the @aws-amplify/ui-angular peer range.
-          # Angular 19 reached end of life on 2026-05-19.
+          # Angular 21 is the floor of the @aws-amplify/ui-angular peer range.
           - framework: angular
-            framework-version: 20
+            framework-version: 21
             build-tool: angular-cli
-            build-tool-version: 20
+            build-tool-version: 21
             pkg-manager: npm
             node-version: 24
 
