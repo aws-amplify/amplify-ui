@@ -38,8 +38,9 @@ export const idDict: AuthenticatorDictionary = {
   'Enter your phone number': 'Masukkan nomor telepon Anda',
   'Enter your Preferred Username': 'Masukkan nama akun pilihan Anda',
   'Enter your username': 'Masukkan nama akun Anda',
+  'Forgot Password?': 'Lupa kata sandi?',
   'Forgot password?': 'Lupa kata sandi?',
-  'Forgot your password?': 'Lupa kata sandi? ',
+  'Forgot your password?': 'Lupa kata sandi?',
   'Hide password': 'Sembunyikan kata sandi',
   'It may take a minute to arrive': 'Mungkin perlu waktu satu menit untuk tiba',
   Loading: 'Memuat',
@@ -122,7 +123,7 @@ export const idDict: AuthenticatorDictionary = {
     'Nama akun atau id tidak ditemukan.',
   'We Emailed You': 'Kami telah mengirim email kepada Anda',
   'Your code is on the way. To log in, enter the code we emailed to':
-    'Kode Anda dalam pengiriman. Untuk masuk, masukkan kode yang kami emailkan ke',
+    'Kode Anda dalam pengiriman. Untuk masuk, masukkan kode yang kami kirim lewat email ke',
   'Your code is on the way. To log in, enter the code we texted to':
     'Kode Anda dalam pengiriman. Untuk masuk, masukkan kode yang kami kirim lewat SMS ke',
   'Your passwords must match': 'Kata sandi harus sama',
