@@ -136,4 +136,67 @@ describe('useStoreReducer', () => {
     expect(onValueChange).toHaveBeenCalledTimes(3);
     expect(onValueChange).toHaveBeenCalledWith(resetLocationChangeEvent);
   });
+  it('calls `onValueChange` when navigating to the previous location after `value` is reset from outside', () => {
+    const { useControlledReducer: actualUseControlledReducer } =
+      jest.requireActual<typeof import('@aws-amplify/ui-react-core')>(
+        '@aws-amplify/ui-react-core'
+      );
+    const { getState: actualGetState, getInitialState: actualGetInitial } =
+      jest.requireActual<typeof import('../utils')>('../utils');
+
+    mockUseControlledReducer.mockImplementation(actualUseControlledReducer);
+    mockGetState.mockImplementation(actualGetState);
+    mockGetInitialState.mockImplementation(actualGetInitial);
+
+    const location: LocationData = {
+      bucket: 'bucket',
+      id: 'id',
+      permissions: ['get', 'list'],
+      prefix: 'public/',
+      type: 'PREFIX',
+    };
+    const rootValue: StorageBrowserEventValue = {
+      actionType: undefined,
+      location: { ...location, path: '' },
+    };
+
+    const onValueChange = jest.fn();
+
+    const { rerender, result } = renderHook(
+      (value: StorageBrowserEventValue) =>
+        useStoreReducer({ onValueChange, value }),
+      { initialProps: rootValue }
+    );
+
+    // navigate to `a/`
+    act(() => {
+      result.current[1]({ type: 'CHANGE_LOCATION', location, path: 'a/' });
+    });
+
+    const nextValue: StorageBrowserEventValue = {
+      actionType: undefined,
+      location: { ...location, path: 'a/' },
+    };
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenLastCalledWith(nextValue);
+
+    // parent accepts the change, then resets `value` to the root from outside
+    act(() => {
+      rerender(nextValue);
+    });
+    act(() => {
+      rerender(rootValue);
+    });
+
+    expect(result.current[0].location.path).toBe('');
+
+    // navigating to `a/` again calls `onValueChange`
+    act(() => {
+      result.current[1]({ type: 'CHANGE_LOCATION', location, path: 'a/' });
+    });
+
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(onValueChange).toHaveBeenLastCalledWith(nextValue);
+  });
 });

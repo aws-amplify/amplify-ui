@@ -16,7 +16,7 @@ export default function useControlledReducer<
 ): [S, React.Dispatch<React.ReducerAction<R>>] {
   const { controlledState, onStateChange } = options ?? {};
 
-  const [uncontrolledState, dispatch] = React.useReducer(
+  const [uncontrolledState, uncontrolledDispatch] = React.useReducer(
     reducer,
     controlledState ?? initialState
   );
@@ -25,6 +25,37 @@ export default function useControlledReducer<
   if (!isUndefined(controlledState)) {
     controlledStateRef.current = controlledState;
   }
+
+  // base state for actions dispatched in controlled mode. Reset to the
+  // current `controlledState` on each render and advanced on each dispatch,
+  // so that consecutive actions dispatched before the next render are
+  // applied on top of each other
+  const nextControlledStateRef = React.useRef<S | undefined>();
+  nextControlledStateRef.current = controlledStateRef.current;
+
+  const reducerRef = React.useRef(reducer);
+  reducerRef.current = reducer;
+
+  const onStateChangeRef = React.useRef(onStateChange);
+  onStateChangeRef.current = onStateChange;
+
+  const dispatch = React.useCallback((action: React.ReducerAction<R>) => {
+    const prevState = nextControlledStateRef.current;
+
+    if (isUndefined(prevState)) {
+      uncontrolledDispatch(action);
+      return;
+    }
+
+    // in controlled mode, apply `action` to the current controlled state
+    // and only call `onStateChange` if the resulting state has changed
+    const nextState = reducerRef.current(prevState, action) as S;
+
+    if (nextState !== prevState) {
+      nextControlledStateRef.current = nextState;
+      onStateChangeRef.current?.(nextState);
+    }
+  }, []);
 
   const hasUncontrolledStateChanged = useHasValueUpdated(
     uncontrolledState,
@@ -40,5 +71,5 @@ export default function useControlledReducer<
 
   const state = controlledStateRef.current ?? uncontrolledState;
 
-  return React.useMemo(() => [state, dispatch], [state]);
+  return React.useMemo(() => [state, dispatch], [state, dispatch]);
 }
