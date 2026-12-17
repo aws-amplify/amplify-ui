@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Amplify } from 'aws-amplify';
 import { AuthenticatorService } from '@aws-amplify/ui-angular';
@@ -9,6 +9,7 @@ import awsExports from '../aws-exports';
   selector: 'use-authenticator',
   standalone: false,
   templateUrl: 'useAuthenticatorHome.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class UseAuthenticatorHomeComponent {
   authenticator = inject(AuthenticatorService);

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 
 import { Amplify } from 'aws-amplify';
 import { I18n } from 'aws-amplify/utils';
@@ -9,6 +9,7 @@ import awsExports from './aws-exports';
   selector: 'sign-in-with-phone',
   standalone: false,
   templateUrl: 'sign-in-with-phone.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SignInWithPhoneComponent implements OnInit {
   public formFields = {

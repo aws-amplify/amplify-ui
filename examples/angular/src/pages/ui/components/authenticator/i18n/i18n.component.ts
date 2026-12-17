@@ -1,4 +1,9 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
 import { translations } from '@aws-amplify/ui-angular';
 import awsExports from './aws-exports';
 import { Amplify } from 'aws-amplify';
@@ -8,6 +13,7 @@ import { I18n } from 'aws-amplify/utils';
   selector: 'i18n',
   standalone: false,
   templateUrl: 'i18n.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class I18nComponent implements OnInit, OnDestroy {
   constructor() {

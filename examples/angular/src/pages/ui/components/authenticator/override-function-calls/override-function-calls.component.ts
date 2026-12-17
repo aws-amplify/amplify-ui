@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Amplify } from 'aws-amplify';
 import { signUp, SignUpInput } from 'aws-amplify/auth';
 import awsExports from './aws-exports';
@@ -7,6 +7,7 @@ import awsExports from './aws-exports';
   selector: 'override-function-calls',
   standalone: false,
   templateUrl: 'override-function-calls.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class OverrideFunctionCallsComponent {
   services = {

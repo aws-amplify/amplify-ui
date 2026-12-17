@@ -57,10 +57,13 @@ export const defaultAuthHubHandler: AuthMachineHubHandler = (
  * @param handler - auth event handler
  * @returns function that unsubscribes to the hub evenmt
  */
+// Return type spelled out, not inferred: Hub.listen's StopListenerCallback is
+// declared at @aws-amplify/core/dist/esm/Hub/types, outside that package's
+// exports map, so "bundler" module resolution cannot follow an inferred one.
 export const listenToAuthHub = (
   service: AuthInterpreter,
   handler: AuthMachineHubHandler = defaultAuthHubHandler
-) => {
+): (() => void) => {
   const eventHandler: Parameters<typeof Hub.listen>[1] = (data) =>
     handler(data, service);
   return Hub.listen('auth', eventHandler, 'authenticator-hub-handler');

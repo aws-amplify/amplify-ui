@@ -7,13 +7,13 @@
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
-    "types": ["@types/long"],
-    "lib": ["dom", "ES2022", "dom.iterable"]
+    "types": ["@types/long"]
   },
   "angularCompilerOptions": {
     "skipTemplateCodegen": true,
     "strictMetadataEmit": true,
-    "enableResourceInlining": true
+    "enableResourceInlining": true,
+    "strictTemplates": false
   },
   "exclude": ["**/*.spec.ts"]
 }
