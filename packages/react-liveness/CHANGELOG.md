@@ -1,5 +1,13 @@
 # @aws-amplify/ui-react-liveness
 
+## 3.7.2
+
+### Patch Changes
+
+- Updated dependencies [[`c51b7dee4497625aa995844e6062b50737ae8b34`](https://github.com/aws-amplify/amplify-ui/commit/c51b7dee4497625aa995844e6062b50737ae8b34)]:
+  - @aws-amplify/ui@6.15.9
+  - @aws-amplify/ui-react@6.15.9
+
 ## 3.7.1
 
 ### Patch Changes
