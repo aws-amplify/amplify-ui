@@ -45,8 +45,10 @@ const ButtonPrimitive: Primitive<ButtonProps, 'button'> = (
       ? `${variation ?? 'outlined'}--${colorTheme}`
       : undefined;
 
+  // `||` rather than `??`: an explicit `isDisabled={false}` must not keep a
+  // loading button enabled
   const { isFieldsetDisabled: shouldBeDisabled } = useFieldset(
-    isDisabled ?? isLoading ?? rest['disabled']
+    !!isDisabled || !!isLoading || rest['disabled']
   );
 
   const componentClasses = classNames(
