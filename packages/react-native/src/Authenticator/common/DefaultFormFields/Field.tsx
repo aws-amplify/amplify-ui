@@ -37,13 +37,18 @@ const Field = ({ type, ...rest }: FieldProps): React.JSX.Element => {
     ? PhoneNumberField
     : TextField;
 
+  const emailProps: TextInputProps | undefined =
+    type === 'email'
+      ? { keyboardType: 'email-address', autoCorrect: false }
+      : undefined;
+
   return IS_IOS && isPassword ? (
     <>
       <Field {...rest} />
       <HiddenInput />
     </>
   ) : (
-    <Field {...rest} />
+    <Field {...emailProps} {...rest} />
   );
 };
 
