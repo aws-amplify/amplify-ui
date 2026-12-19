@@ -9,6 +9,13 @@ export const getFederatedSignInState = (target: 'signIn' | 'signUp') => ({
   },
 });
 
+/**
+ * Removes leading and trailing whitespace from a confirmation code, which is
+ * commonly introduced when a code is copy/pasted.
+ */
+export const trimConfirmationCode = <T>(code: T): T =>
+  (typeof code === 'string' ? code.trim() : code) as T;
+
 export const getConfirmSignInFormValuesKey = (
   signInStep: Step
 ): 'confirmation_code' | 'mfa_type' | 'email' => {

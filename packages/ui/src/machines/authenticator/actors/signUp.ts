@@ -16,7 +16,7 @@ import { runValidators } from '../../../validators';
 import actions from '../actions';
 import guards from '../guards';
 
-import { getFederatedSignInState } from './utils';
+import { getFederatedSignInState, trimConfirmationCode } from './utils';
 
 export type SignUpMachineOptions = {
   services?: AuthContext['services'];
@@ -344,7 +344,10 @@ export function signUpActor({ services }: SignUpMachineOptions) {
         },
         confirmSignUp({ formValues, username }) {
           const { confirmation_code: confirmationCode } = formValues;
-          const input: ConfirmSignUpInput = { username, confirmationCode };
+          const input: ConfirmSignUpInput = {
+            username,
+            confirmationCode: trimConfirmationCode(confirmationCode),
+          };
           return services.handleConfirmSignUp(input);
         },
         resendSignUpCode({ username }) {

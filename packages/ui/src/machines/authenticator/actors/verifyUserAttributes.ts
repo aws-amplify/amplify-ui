@@ -13,6 +13,7 @@ import { runValidators } from '../../../validators';
 import type { AuthEvent, VerifyUserContext } from '../types';
 import actions from '../actions';
 import { defaultServices } from '../defaultServices';
+import { trimConfirmationCode } from './utils';
 
 export function verifyUserAttributesActor() {
   return createMachine<VerifyUserContext, AuthEvent>(
@@ -105,7 +106,7 @@ export function verifyUserAttributesActor() {
           selectedUserAttribute,
         }) {
           const input: ConfirmUserAttributeInput = {
-            confirmationCode,
+            confirmationCode: trimConfirmationCode(confirmationCode),
             userAttributeKey:
               selectedUserAttribute as ConfirmUserAttributeInput['userAttributeKey'],
           };
