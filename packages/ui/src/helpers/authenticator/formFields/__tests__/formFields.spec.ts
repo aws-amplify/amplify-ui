@@ -108,7 +108,9 @@ describe('getCustomFormField', () => {
       'username'
     );
 
-    expect(getCustomFormFields('signIn', state).password.autocomplete).toBe('off');
+    expect(getCustomFormFields('signIn', state).password.autocomplete).toBe(
+      'off'
+    );
   });
 
   it('returns empty object if customFormFields is not present', () => {
@@ -248,6 +250,15 @@ describe('getCustomFormField', () => {
 });
 
 describe('getFormFields', () => {
+  const formFields: AuthFormFields = {
+    signIn: {
+      username: {
+        label: 'Mock Label',
+      },
+    },
+  };
+  const mockState = generateMockState(formFields, 'username');
+
   it('keeps current-password on the customized sign-in password field', () => {
     const state = generateMockState(
       { signIn: { password: { placeholder: 'Your password' } } },
@@ -259,15 +270,6 @@ describe('getFormFields', () => {
       autocomplete: 'current-password',
     });
   });
-
-  const formFields: AuthFormFields = {
-    signIn: {
-      username: {
-        label: 'Mock Label',
-      },
-    },
-  };
-  const mockState = generateMockState(formFields, 'username');
 
   it('returns form fields with translations applied', () => {
     const route = 'signIn';
