@@ -103,7 +103,15 @@ export const parseAccessGrantLocation = (
       throw new Error(`Invalid location permission: ${permission}`);
   }
 
-  return { bucket, id, ownerAccountId, permissions: permissions, prefix, type };
+  return {
+    bucket,
+    id,
+    permissions: permissions,
+    prefix,
+    type,
+    // omit the key when unset, like `getLocationData`
+    ...(ownerAccountId !== undefined && { ownerAccountId }),
+  };
 };
 
 const isSamePermissions = (

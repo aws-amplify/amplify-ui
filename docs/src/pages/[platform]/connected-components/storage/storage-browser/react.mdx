@@ -248,7 +248,9 @@ export const { StorageBrowser } = createStorageBrowser({
             type: 'PREFIX',
             permissions: ['delete', 'get', 'list', 'write'],
             // (optional) account that owns this bucket, when it differs from
-            // the top-level `accountId`. Used as the expected bucket owner.
+            // the top-level `accountId`. Sent as the expected bucket owner on
+            // every S3 call for this location; if it is not the bucket's
+            // actual owner, those calls return 403.
             ownerAccountId: 'XXXXXXXXXXXX',
           }
         ]
