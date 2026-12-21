@@ -561,10 +561,10 @@
     "@smithy/types" "^4.9.0"
     json-schema-to-ts "^3.1.1"
 
-"@aws-amplify/analytics@7.0.94":
-  version "7.0.94"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/analytics/-/analytics-7.0.94.tgz#c23d2bccdcab613f9904d44a36d97719742b0f45"
-  integrity sha512-HNBq12e+ZFY7EqqlK2sAX165Vp5M4bx40a26f8ej6bDolZG5kkn4cYmERQX8LaWp0iVpfNUWAWPEppwZiLMMcw==
+"@aws-amplify/analytics@7.2.0":
+  version "7.2.0"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/analytics/-/analytics-7.2.0.tgz#a4442f5007211a962d312d395c67f4396b0544cf"
+  integrity sha512-j4lM2A0vXbeEw67riRR3fTn5vC7p9fcv2LOuifWu8q4MsOPJE484W9qC+YQ/1FltjhD7AnGrLONi08Neb8tlEQ==
   dependencies:
     "@aws-sdk/client-firehose" "^3.1012.0"
     "@aws-sdk/client-kinesis" "^3.1012.0"
@@ -572,33 +572,33 @@
     "@smithy/util-utf8" "2.0.0"
     tslib "^2.5.0"
 
-"@aws-amplify/api-graphql@4.8.8":
-  version "4.8.8"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/api-graphql/-/api-graphql-4.8.8.tgz#3eaea4285888ec38c86ea1bc5eed86372131d5b0"
-  integrity sha512-HaxeQaDQu67TNSMvrqLfy8uA5e5w3ENzePIlKjsHja+vE63dO1nGEDh5ajJKLUfbKwi2K3s1IK7F0zZmhwX6Cg==
+"@aws-amplify/api-graphql@4.10.3":
+  version "4.10.3"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/api-graphql/-/api-graphql-4.10.3.tgz#d786b28eb75750a61c5adf343da2c151125217dc"
+  integrity sha512-cpXYVxfA13+HUyDZWPrXQ7ZBBLlMotkWC5ZXmzXw+pZeHmpPL4/3v1fsR0mhRcTZEVBmpgzoSHYkuRyW8EqDGg==
   dependencies:
-    "@aws-amplify/api-rest" "4.6.4"
-    "@aws-amplify/core" "6.16.4"
+    "@aws-amplify/api-rest" "4.7.2"
+    "@aws-amplify/core" "6.19.3"
     "@aws-amplify/data-schema" "^1.7.0"
     "@aws-sdk/types" "^3.973.6"
     graphql "15.8.0"
     rxjs "^7.8.1"
     tslib "^2.5.0"
 
-"@aws-amplify/api-rest@4.6.4":
-  version "4.6.4"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/api-rest/-/api-rest-4.6.4.tgz#c027807faa2b131b8fea09700cdbc7855bee6c02"
-  integrity sha512-/gGTP2/vWKma6ApVG56y9/1qh2/i4hDp37sm1zRSM0EMNdKr5RIgHbQ0W1l1gaJHRmPXb2lqUDfj9ZYFQATjQg==
+"@aws-amplify/api-rest@4.7.2":
+  version "4.7.2"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/api-rest/-/api-rest-4.7.2.tgz#db02862cef8a5b114dcc1375f39080e568883251"
+  integrity sha512-7cUAOPgk2P7WCqxYkU7+JOchlFbcjP4bWI4VXKJd3Ji0Yl98IL+rQs8TiPZq4Le6CHMMaXhHXw3iGzLt1rkx/w==
   dependencies:
     tslib "^2.5.0"
 
-"@aws-amplify/api@6.3.27":
-  version "6.3.27"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/api/-/api-6.3.27.tgz#f4116b63f6f885631368e80ce2755f5f8d483ac4"
-  integrity sha512-N9lOAWbUFTiSzz5M5TukBTwGLetdFeXZT/588I8Q5/3d4NGmc2J1EGDg33CfPXhWTaMETTMiNITbAlIl2XEZCQ==
+"@aws-amplify/api@6.4.4":
+  version "6.4.4"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/api/-/api-6.4.4.tgz#409745262339bba16f62f32e1d86c9e6a692d21d"
+  integrity sha512-YXkfEWhRBiMEZTSzusT1WqHpgBbNeAEMFT7lkMqKt4FTy4u4VoKcy3kgUXTlq0f6b2HQdleHAi0wYuIOouJf0A==
   dependencies:
-    "@aws-amplify/api-graphql" "4.8.8"
-    "@aws-amplify/api-rest" "4.6.4"
+    "@aws-amplify/api-graphql" "4.10.3"
+    "@aws-amplify/api-rest" "4.7.2"
     "@aws-amplify/data-schema" "^1.7.0"
     rxjs "^7.8.1"
     tslib "^2.5.0"
@@ -630,10 +630,10 @@
     "@aws-amplify/plugin-types" "^1.12.0"
     "@aws-sdk/util-arn-parser" "^3.893.0"
 
-"@aws-amplify/auth@6.20.0":
-  version "6.20.0"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/auth/-/auth-6.20.0.tgz#a5ecc4def40cf9f30719c522e4debe9f578ba4ce"
-  integrity sha512-y58KFRvmq7PoAboeiubU0qschyzcvis6erP+K3rsMBImjbwGLJGfDWYikdpw//JLw7L7NZzqt+mvtrZW9ITqeg==
+"@aws-amplify/auth@6.22.0":
+  version "6.22.0"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/auth/-/auth-6.22.0.tgz#f26dc9db3f31fe80344c232dcfd72a3d5038c600"
+  integrity sha512-O1MxWU+hFc/QPxrrPi9PpM2wkveTTU4i8qipw1z7+44fBhfuravjce823d69EdCQNPR5RgjpCCwTVAIEBJXXNA==
   dependencies:
     "@aws-crypto/sha256-js" "5.2.0"
     "@smithy/types" "^3.3.0"
@@ -735,10 +735,10 @@
     "@aws-amplify/plugin-types" "^1.12.1"
     zod "3.25.17"
 
-"@aws-amplify/core@6.16.4":
-  version "6.16.4"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/core/-/core-6.16.4.tgz#dce73c1ad76b7bc8af77a1bfbc9590a00acd8939"
-  integrity sha512-RjJABL3lVByNcqeCeBuGWecfCtRS0paFdVyQ0nbA6XSJNYaoHT5J57WyGY8cUWmaKx2YNY0poFtuKaGXfRxjKg==
+"@aws-amplify/core@6.19.3":
+  version "6.19.3"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/core/-/core-6.19.3.tgz#8998afcfcd87543be877f87eb2346c2197af120c"
+  integrity sha512-19hqaZgTVVjYRcOTnLYH9+Nlk+A4fBfdmqo6WDpI1hN+mPXEfXUv2k8O5W6hdImnkjP5icT27opVI3kD6p/8Yw==
   dependencies:
     "@aws-crypto/sha256-js" "5.2.0"
     "@aws-sdk/types" "^3.973.6"
@@ -918,16 +918,16 @@
     "@types/json-schema" "^7.0.15"
     rxjs "^7.8.1"
 
-"@aws-amplify/datastore@5.1.8":
-  version "5.1.8"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/datastore/-/datastore-5.1.8.tgz#f15f5bbf590fdbefe6448344a0732cc18cdd6d8b"
-  integrity sha512-kw4UbuOocRWFdOMrAdcWZqVshpBbdudZ1J4Qok6Qm0mp1d+kpFiDkM833nUvNzxxOPrxhrQUQjtj6nMBN/XK8w==
+"@aws-amplify/datastore@5.1.15":
+  version "5.1.15"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/datastore/-/datastore-5.1.15.tgz#1993e8c68117192fb949a571aec3335a2e60f409"
+  integrity sha512-huFFgi0TIUPuT2f4kATXHN4kUzbzDwgXqqY3Z9zww7eiRbkl2EJC/cbFxboqZSiAbA1Fo43V2b49K/krTTKNlQ==
   dependencies:
-    "@aws-amplify/api" "6.3.27"
-    "@aws-amplify/api-graphql" "4.8.8"
+    "@aws-amplify/api" "6.4.4"
+    "@aws-amplify/api-graphql" "4.10.3"
     buffer "4.9.2"
     idb "5.0.6"
-    immer "9.0.6"
+    immer "^11.1.9"
     rxjs "^7.8.1"
     ulid "^2.3.0"
 
@@ -1408,10 +1408,10 @@
     "@aws-sdk/types" "^3.936.0"
     graphql "^15.8.0"
 
-"@aws-amplify/notifications@2.0.94":
-  version "2.0.94"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/notifications/-/notifications-2.0.94.tgz#304ec0cb561cba134b49746b64339d9d92900d81"
-  integrity sha512-SFROWgXVWRoaO4vKXoQV/rDIS3gb7+LQT2W6HSpLsuVuNgHjvR1fUnOeGiZq0x3FhSJnHi9nlqZLtgQZ1aUYkQ==
+"@aws-amplify/notifications@2.2.0":
+  version "2.2.0"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/notifications/-/notifications-2.2.0.tgz#cf2756f6c09d4018ba677968a2910c80e4dbcefd"
+  integrity sha512-B+FWXdjjeQdNHKDIZqvY7KKwhh8e93m5tpdpmWV9j9ASmotUvWg8uCVecaOfEpyBL1Iqti0toMoUi0Stu86iYA==
   dependencies:
     "@aws-sdk/types" "^3.973.6"
     lodash "^4.18.1"
@@ -1464,10 +1464,10 @@
   resolved "https://registry.yarnpkg.com/@aws-amplify/rtn-web-browser/-/rtn-web-browser-1.0.30.tgz#664053391226c956dce25402b77263059b914e1c"
   integrity sha512-1n3za9kmCOMjOXh3qMGZboQm6PlefiDZED1b78cOpeyha7AzynOfJm8y8jGd71gZPODSP94FD+6aa7VNq/S/4w==
 
-"@aws-amplify/storage@6.16.0":
-  version "6.16.0"
-  resolved "https://registry.yarnpkg.com/@aws-amplify/storage/-/storage-6.16.0.tgz#3ad4def14a56e56c4cb789dd0a449fd785708069"
-  integrity sha512-f7xbVtvBXSuly2gUY3c0v/51Bm1UX708YtaKv1D2Hxmss29AdBc6MgTdKU/UmWRxfbheL3Ffr0Kdx4NQM9Ffbw==
+"@aws-amplify/storage@6.18.0":
+  version "6.18.0"
+  resolved "https://registry.yarnpkg.com/@aws-amplify/storage/-/storage-6.18.0.tgz#80cf7a04b7782621c7c77c73b02a9474592a98cf"
+  integrity sha512-kVFDxdBuotnzd50tuMWGhA3mQ9iuBVBpYVUhXULqwQKzfXb3MtvUAx4OC0SgZbmHLzM/65vT87Q30gXzdWh3jQ==
   dependencies:
     "@aws-sdk/types" "^3.973.6"
     "@smithy/md5-js" "2.0.7"
@@ -12755,18 +12755,18 @@ available-typed-arrays@^1.0.7:
   dependencies:
     possible-typed-array-names "^1.0.0"
 
-aws-amplify@^6.16.0:
-  version "6.18.0"
-  resolved "https://registry.yarnpkg.com/aws-amplify/-/aws-amplify-6.18.0.tgz#47fc53229fc69a2730192ea0f68f93cbb8dab428"
-  integrity sha512-a+dRKC+OBI94BBGfKVLK7e9hAqbG1mfkpRYDXh45HUs1CUwxDOBjzglXOfOvnzL0zL+mUfbvYpmYzsumGflk0g==
+aws-amplify@^6.22.3:
+  version "6.22.3"
+  resolved "https://registry.yarnpkg.com/aws-amplify/-/aws-amplify-6.22.3.tgz#256232747460da0e176dc922e0a8fd2e79d7b062"
+  integrity sha512-K81Es5+LEtc+Og3+0KWd1CH9GPX0boNlBpBzjwhFVZ03ByKdfQrGzd2EjjAJ/286zOjYdB6R7SJGZJiRKlMVZQ==
   dependencies:
-    "@aws-amplify/analytics" "7.0.94"
-    "@aws-amplify/api" "6.3.27"
-    "@aws-amplify/auth" "6.20.0"
-    "@aws-amplify/core" "6.16.4"
-    "@aws-amplify/datastore" "5.1.8"
-    "@aws-amplify/notifications" "2.0.94"
-    "@aws-amplify/storage" "6.16.0"
+    "@aws-amplify/analytics" "7.2.0"
+    "@aws-amplify/api" "6.4.4"
+    "@aws-amplify/auth" "6.22.0"
+    "@aws-amplify/core" "6.19.3"
+    "@aws-amplify/datastore" "5.1.15"
+    "@aws-amplify/notifications" "2.2.0"
+    "@aws-amplify/storage" "6.18.0"
     tslib "^2.5.0"
 
 aws-sign2@~0.7.0:
@@ -18068,10 +18068,10 @@ image-size@~0.5.0:
   resolved "https://registry.yarnpkg.com/image-size/-/image-size-0.5.5.tgz#09dfd4ab9d20e29eb1c3e80b8990378df9e3cb9c"
   integrity sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==
 
-immer@9.0.6:
-  version "9.0.6"
-  resolved "https://registry.yarnpkg.com/immer/-/immer-9.0.6.tgz#7a96bf2674d06c8143e327cbf73539388ddf1a73"
-  integrity sha512-G95ivKpy+EvVAnAab4fVa4YGYn24J1SpEktnJX7JJ45Bd7xqME/SCplFzYFmTbrkwZbQ4xJK1xMTUYBkN6pWsQ==
+immer@^11.1.9:
+  version "11.2.15"
+  resolved "https://registry.yarnpkg.com/immer/-/immer-11.2.15.tgz#2a4b5be54ff9496c35b46b74be54da872772a5f7"
+  integrity sha512-KbRz5Jw/RH4d3OYZrRLqoSLS6E7/8HP2MN31oxO9ZnLaWgEEHIyR7cByB+JbfTCrir4m3CYsP079x5FVYMN7ug==
 
 immer@^9.0.12:
   version "9.0.21"
