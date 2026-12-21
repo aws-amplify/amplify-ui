@@ -14,3 +14,5 @@ Customer-managed `listLocations` handlers can also set `ownerAccountId` on a
 location, and it is kept through controlled mode and `defaultValue`. The
 `InstanceScope` type is exported. Default behavior is unchanged when
 `instanceScope` is omitted.
+
+Requires `aws-amplify` ^6.22.3 (`@aws-amplify/storage` 6.18.0).
