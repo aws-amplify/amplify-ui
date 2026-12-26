@@ -1,7 +1,4 @@
-/**
- * @jest-environment node
- */
-import path from 'path';
+import * as path from 'path';
 import { buildSync } from 'esbuild';
 
 import { deDict, jaDict, nlDict } from '../dictionaries';
@@ -54,6 +51,13 @@ describe('dictionaries tree shaking', () => {
 
     expect(output.includes('Sign in to your account')).toBe(true);
     expect(findPhrases(output)).toEqual([]);
+  });
+
+  it('bundles only the imported language dictionary', () => {
+    const output = bundle(
+      "import { jaDict } from '../index'; console.log(jaDict);"
+    );
+    expect(findPhrases(output)).toEqual([jaDict['Back to Sign In']]);
   });
 
   it('bundles the language dictionaries when `translations` is used', () => {
