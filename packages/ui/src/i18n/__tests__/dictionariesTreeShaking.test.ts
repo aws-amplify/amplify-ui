@@ -1,4 +1,7 @@
-import * as path from 'path';
+/**
+ * @jest-environment node
+ */
+import path from 'path';
 import { buildSync } from 'esbuild';
 
 import { deDict, jaDict, nlDict } from '../dictionaries';
