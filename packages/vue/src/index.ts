@@ -89,4 +89,26 @@ export {
 /**
  * Re-export public APIs from `@aws-amplify/ui`
  */
-export { translations } from '@aws-amplify/ui';
+export {
+  translations,
+  deDict,
+  enDict,
+  esDict,
+  frDict,
+  huDict,
+  idDict,
+  itDict,
+  jaDict,
+  krDict,
+  nbDict,
+  nlDict,
+  plDict,
+  ptDict,
+  zhDict,
+  svDict,
+  trDict,
+  ruDict,
+  heDict,
+  uaDict,
+  thDict,
+} from '@aws-amplify/ui';

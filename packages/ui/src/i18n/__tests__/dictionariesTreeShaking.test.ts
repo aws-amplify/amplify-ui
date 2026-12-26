@@ -56,6 +56,13 @@ describe('dictionaries tree shaking', () => {
     expect(findPhrases(output)).toEqual([]);
   });
 
+  it('bundles only the imported language dictionary', () => {
+    const output = bundle(
+      "import { jaDict } from '../index'; console.log(jaDict);"
+    );
+    expect(findPhrases(output)).toEqual([jaDict['Back to Sign In']]);
+  });
+
   it('bundles the language dictionaries when `translations` is used', () => {
     const output = bundle(
       "import { translations } from './translations'; console.log(translations);"
