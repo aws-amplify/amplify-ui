@@ -17,7 +17,7 @@ exports[`SetupEmailComponent renders as expected 1`] = `
         <h3
           class="amplify-heading amplify-heading--3"
         >
-          Setup Email
+           Setup Email 
         </h3>
         
         
@@ -59,7 +59,6 @@ exports[`SetupEmailComponent renders as expected 1`] = `
           </div>
           
         </amplify-form-field>
-        
         
       </amplify-base-form-fields>
       <button

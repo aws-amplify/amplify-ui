@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`SelectMfaTypeComponent renders as expected 1`] = `
 <div>
@@ -17,7 +17,7 @@ exports[`SelectMfaTypeComponent renders as expected 1`] = `
         <h3
           class="amplify-heading amplify-heading--3"
         >
-          Multi-Factor Authentication Setup
+           Multi-Factor Authentication Setup 
         </h3>
         
         

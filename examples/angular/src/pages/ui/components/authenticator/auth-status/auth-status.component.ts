@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthenticatorService } from '@aws-amplify/ui-angular';
 import { Amplify } from 'aws-amplify';
 
@@ -10,6 +10,7 @@ import awsExports from './aws-exports';
   selector: 'auth-status',
   standalone: false,
   templateUrl: 'auth-status.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AuthStatusComponent {
   authenticator = inject(AuthenticatorService);

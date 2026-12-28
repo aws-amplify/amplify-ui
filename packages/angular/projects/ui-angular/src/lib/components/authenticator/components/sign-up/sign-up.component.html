@@ -8,9 +8,11 @@
         <amplify-sign-up-form-fields></amplify-sign-up-form-fields>
       </amplify-slot>
 
-      <amplify-error *ngIf="authenticator.error">
-        {{ authenticator.error }}
-      </amplify-error>
+      @if (authenticator.error) {
+        <amplify-error>
+          {{ authenticator.error }}
+        </amplify-error>
+      }
     </div>
 
     <amplify-slot name="sign-up-button" [context]="context">

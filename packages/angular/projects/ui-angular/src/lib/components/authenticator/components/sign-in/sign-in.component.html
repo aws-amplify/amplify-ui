@@ -20,9 +20,11 @@
       {{ signInButtonText }}
     </button>
 
-    <amplify-error *ngIf="authenticator.error">
-      {{ authenticator.error }}
-    </amplify-error>
+    @if (authenticator.error) {
+      <amplify-error>
+        {{ authenticator.error }}
+      </amplify-error>
+    }
   </fieldset>
 </form>
 

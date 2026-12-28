@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthenticatorService } from '@aws-amplify/ui-angular';
 import { Amplify } from 'aws-amplify';
 
@@ -8,6 +8,7 @@ import awsExports from './aws-exports';
   selector: 'custom-slots',
   standalone: false,
   templateUrl: 'custom-slots.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class CustomSlotsComponent {
   public formFields = {

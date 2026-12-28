@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { BrowserModule } from '@angular/platform-browser';
 import { AmplifyAuthenticatorModule } from '@aws-amplify/ui-angular';
@@ -68,7 +68,9 @@ import { SignInWithEmailMfaSetupSelectionComponent } from 'src/pages/ui/componen
     AmplifyAuthenticatorModule,
     HttpClientModule,
   ],
-  providers: [],
+  // Angular 21 stopped providing a change detection scheduler for ZoneJS by
+  // default, so bootstrapModule has to ask for one.
+  providers: [provideZoneChangeDetection()],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

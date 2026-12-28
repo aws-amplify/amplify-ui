@@ -30,9 +30,11 @@
     >
       {{ skipText }}
     </button>
-    <amplify-error *ngIf="authenticator.error">
-      {{ authenticator.error }}
-    </amplify-error>
+    @if (authenticator.error) {
+      <amplify-error>
+        {{ authenticator.error }}
+      </amplify-error>
+    }
   </fieldset>
   <amplify-slot name="confirm-verify-user-footer" [context]="context">
   </amplify-slot>

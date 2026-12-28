@@ -8,13 +8,11 @@
     [id]="id"
     [name]="name"
   >
-    <option
-      *ngFor="let item of items"
-      [value]="item"
-      [selected]="item === defaultValue"
-    >
-      {{ item }}
-    </option>
+    @for (item of items; track item) {
+      <option [value]="item" [selected]="item === defaultValue">
+        {{ item }}
+      </option>
+    }
   </select>
   <div
     class="amplify-flex amplify-select__icon"

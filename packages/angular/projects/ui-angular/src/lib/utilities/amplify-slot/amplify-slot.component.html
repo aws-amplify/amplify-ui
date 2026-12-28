@@ -1,12 +1,15 @@
-<!-- 
-  if slot isn't overwritten, we display the the default coponent, which is the 
-  children passed onto this component.
+<!--
+if slot isn't overwritten, we display the the default coponent, which is the
+children passed onto this component.
 -->
-<ng-content *ngIf="!isOverriden"></ng-content>
+@if (!isOverriden) {
+  <ng-content></ng-content>
+}
 
 <!-- If slot is overwritten, we render that instead. -->
-<ng-container
-  *ngIf="isOverriden"
-  [ngTemplateOutlet]="overridingComponent"
-  [ngTemplateOutletContext]="context"
-></ng-container>
+@if (isOverriden) {
+  <ng-container
+    [ngTemplateOutlet]="overridingComponent"
+    [ngTemplateOutletContext]="context"
+  ></ng-container>
+}

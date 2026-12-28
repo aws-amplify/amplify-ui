@@ -1,4 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 
 import { Amplify } from 'aws-amplify';
 import { signUp, SignUpInput } from 'aws-amplify/auth';
@@ -14,6 +19,7 @@ Amplify.configure(awsExports);
   selector: 'sign-up-with-email',
   standalone: false,
   templateUrl: 'sign-up-with-email.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SignUpWithEmailComponent implements OnInit {
   public formFields = {
