@@ -14,6 +14,7 @@ import type {
   FACE_MOVEMENT_AND_LIGHT_CHALLENGE,
   StreamRecorder,
   ColorSequenceDisplay,
+  getTrackDimensions,
 } from '../utils';
 import type { ErrorState } from './error';
 import type { Face, FaceDetection } from './faceDetection';
@@ -29,14 +30,12 @@ interface Challenge {
 }
 
 export interface FaceMovementAndLightChallenge
-  extends Challenge,
-    FaceMovementAndLightServerChallenge {
+  extends Challenge, FaceMovementAndLightServerChallenge {
   Name: (typeof FACE_MOVEMENT_AND_LIGHT_CHALLENGE)['type'];
 }
 
 export interface FaceMovementChallenge
-  extends Challenge,
-    FaceMovementServerChallenge {
+  extends Challenge, FaceMovementServerChallenge {
   Name: (typeof FACE_MOVEMENT_CHALLENGE)['type'];
 }
 
@@ -72,6 +71,7 @@ export interface VideoAssociatedParams {
   canvasEl?: HTMLCanvasElement;
   videoMediaStream?: MediaStream;
   recordingStartTimestamp?: number;
+  recordingTrackDimensions?: ReturnType<typeof getTrackDimensions>;
   isMobile?: boolean;
   selectedDeviceId?: string;
   selectableDevices?: MediaDeviceInfo[];

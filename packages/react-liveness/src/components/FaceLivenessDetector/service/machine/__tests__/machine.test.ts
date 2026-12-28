@@ -1406,6 +1406,31 @@ describe('Liveness Machine', () => {
       expect(mockStreamRecorder.dispatchStreamEvent).toHaveBeenCalledTimes(3);
     });
 
+    it('should reuse the track dimensions read at recording start if they are missing after stopping', async () => {
+      const trackDimensions = { trackWidth: 640, trackHeight: 480 };
+      mockedHelpers.getTrackDimensions.mockReturnValueOnce(trackDimensions);
+      (mockStreamRecorder.stopRecording as jest.Mock).mockImplementationOnce(
+        async () => {
+          mockedHelpers.getTrackDimensions.mockImplementationOnce(() => {
+            throw new Error(
+              'Invalid Track Dimensions. height: undefined, width: undefined '
+            );
+          });
+        }
+      );
+
+      await transitionToUploading(service);
+      await flushPromises(); // stopVideo
+      mockedHelpers.getTrackDimensions.mockReset();
+
+      expect(service.state.value).toEqual({
+        uploading: 'waitForDisconnectEvent',
+      });
+      expect(mockedHelpers.createSessionEndEvent).toHaveBeenCalledWith(
+        expect.objectContaining(trackDimensions)
+      );
+    });
+
     it('should reach getLivenessResult state after receiving disconnect event', async () => {
       (mockComponentProps.onAnalysisComplete as jest.Mock).mockResolvedValue({
         isLive: true,
