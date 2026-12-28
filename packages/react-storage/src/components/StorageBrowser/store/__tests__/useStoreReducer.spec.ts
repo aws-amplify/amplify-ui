@@ -21,9 +21,24 @@ const mockGetState = jest.mocked(getState);
 const mockGetInitialState = jest.mocked(getInitialState);
 const mockUseControlledReducer = jest.mocked(useControlledReducer);
 
+const mockActualImplementations = () => {
+  const { useControlledReducer: actualUseControlledReducer } =
+    jest.requireActual<typeof import('@aws-amplify/ui-react-core')>(
+      '@aws-amplify/ui-react-core'
+    );
+  const { getState: actualGetState, getInitialState: actualGetInitial } =
+    jest.requireActual<typeof import('../utils')>('../utils');
+
+  mockUseControlledReducer.mockImplementation(actualUseControlledReducer);
+  mockGetState.mockImplementation(actualGetState);
+  mockGetInitialState.mockImplementation(actualGetInitial);
+};
+
 describe('useStoreReducer', () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    // reset implementations too, so a test that uses the actual
+    // implementations does not leak them into later tests
+    jest.resetAllMocks();
   });
 
   it('provides the expected values to `mockUseControlledReducer` when provided empty props', () => {
@@ -63,6 +78,8 @@ describe('useStoreReducer', () => {
   });
 
   it('provides the expected shape of `value` to `onValueChange` on `state` change', () => {
+    mockGetInitialState.mockReturnValue(DEFAULT_STATE);
+
     let mockState: StoreState;
     mockUseControlledReducer.mockImplementation(
       (_, state: StoreState, options) => {
@@ -137,16 +154,7 @@ describe('useStoreReducer', () => {
     expect(onValueChange).toHaveBeenCalledWith(resetLocationChangeEvent);
   });
   it('calls `onValueChange` when navigating to the previous location after `value` is reset from outside', () => {
-    const { useControlledReducer: actualUseControlledReducer } =
-      jest.requireActual<typeof import('@aws-amplify/ui-react-core')>(
-        '@aws-amplify/ui-react-core'
-      );
-    const { getState: actualGetState, getInitialState: actualGetInitial } =
-      jest.requireActual<typeof import('../utils')>('../utils');
-
-    mockUseControlledReducer.mockImplementation(actualUseControlledReducer);
-    mockGetState.mockImplementation(actualGetState);
-    mockGetInitialState.mockImplementation(actualGetInitial);
+    mockActualImplementations();
 
     const location: LocationData = {
       bucket: 'bucket',
@@ -198,5 +206,40 @@ describe('useStoreReducer', () => {
 
     expect(onValueChange).toHaveBeenCalledTimes(2);
     expect(onValueChange).toHaveBeenLastCalledWith(nextValue);
+  });
+  it('calls `onValueChange` once with the final value for consecutive actions in controlled mode', () => {
+    mockActualImplementations();
+
+    const location: LocationData = {
+      bucket: 'bucket',
+      id: 'id',
+      permissions: ['get', 'list'],
+      prefix: 'public/',
+      type: 'PREFIX',
+    };
+    const value: StorageBrowserEventValue = {
+      actionType: 'copy',
+      location: { ...location, path: 'a/' },
+    };
+
+    const onValueChange = jest.fn();
+
+    const { result } = renderHook(() =>
+      useStoreReducer({ onValueChange, value })
+    );
+
+    // same sequence as `onNavigateHome` with an action selected
+    act(() => {
+      const dispatch = result.current[1];
+      dispatch({ type: 'RESET_LOCATION' });
+      dispatch({ type: 'RESET_ACTION_TYPE' });
+    });
+
+    // no intermediate value with the location reset and `actionType` still set
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith({
+      actionType: undefined,
+      location: undefined,
+    });
   });
 });
