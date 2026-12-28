@@ -246,7 +246,97 @@ describe('useControlledReducer', () => {
       dispatch({ type: 'b', value: '2' });
     });
 
-    expect(onStateChange).toHaveBeenLastCalledWith({ a: '1', b: '2' });
+    // one call with the final state, no intermediate `{ a: '1' }` value
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenCalledWith({ a: '1', b: '2' });
+  });
+
+  it('calls `onStateChange` after the dispatching handler returns in controlled mode', () => {
+    const afterDispatch = jest.fn();
+
+    const { result } = renderHook(() =>
+      useControlledReducer(reducer, initialState, {
+        controlledState: initialState,
+        onStateChange,
+      })
+    );
+
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+      // e.g. an `onExit` callback called after `dispatch` in the same handler
+      afterDispatch();
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(afterDispatch.mock.invocationCallOrder[0]).toBeLessThan(
+      onStateChange.mock.invocationCallOrder[0]
+    );
+  });
+
+  it('applies actions to `controlledState` when the parent does not accept a change', () => {
+    const controlledState: State = { value: '' };
+
+    const { result } = renderHook(() =>
+      useControlledReducer(noopReducer, initialState, {
+        controlledState,
+        onStateChange,
+      })
+    );
+
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenLastCalledWith({ value: 'a' });
+
+    // parent ignores the change, `controlledState` stays the same
+    expect(result.current[0]).toBe(controlledState);
+
+    // repeating the same action is applied to `controlledState` again
+    act(() => {
+      result.current[1]({ type: 'update', value: 'a' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(2);
+    expect(onStateChange).toHaveBeenLastCalledWith({ value: 'a' });
+
+    // an action that matches `controlledState` is a no-op, it is not applied
+    // on top of the change the parent did not accept
+    act(() => {
+      result.current[1]({ type: 'update', value: '' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps applying actions to the last `controlledState` after `controlledState` becomes `undefined`', () => {
+    const controlledState: State = { value: 'a' };
+
+    const { rerender, result } = renderHook(
+      (nextControlledState: State | undefined) =>
+        useControlledReducer(reducer, initialState, {
+          controlledState: nextControlledState,
+          onStateChange,
+        }),
+      { initialProps: controlledState }
+    );
+
+    // switching from controlled to uncontrolled is not supported, the last
+    // `controlledState` is kept as the returned state and the dispatch base
+    act(() => {
+      rerender(undefined);
+    });
+
+    expect(result.current[0]).toBe(controlledState);
+
+    act(() => {
+      result.current[1]({ type: 'update', value: 'b' });
+    });
+
+    expect(onStateChange).toHaveBeenCalledTimes(1);
+    expect(onStateChange).toHaveBeenCalledWith({ value: 'b' });
+    expect(result.current[0]).toBe(controlledState);
   });
 
   it('keeps a stable `dispatch` reference in controlled mode', () => {

@@ -26,12 +26,15 @@ export default function useControlledReducer<
     controlledStateRef.current = controlledState;
   }
 
-  // base state for actions dispatched in controlled mode. Reset to the
-  // current `controlledState` on each render and advanced on each dispatch,
-  // so that consecutive actions dispatched before the next render are
-  // applied on top of each other
-  const nextControlledStateRef = React.useRef<S | undefined>();
-  nextControlledStateRef.current = controlledStateRef.current;
+  // state resulting from actions dispatched in controlled mode that has not
+  // yet been passed to `onStateChange`. Consecutive actions dispatched before
+  // the next render are applied on top of it, so later actions don't
+  // overwrite earlier ones
+  const pendingStateRef = React.useRef<S | undefined>();
+  const [pendingStateVersion, schedulePendingState] = React.useReducer(
+    (version: number) => version + 1,
+    0
+  );
 
   const reducerRef = React.useRef(reducer);
   reducerRef.current = reducer;
@@ -40,22 +43,36 @@ export default function useControlledReducer<
   onStateChangeRef.current = onStateChange;
 
   const dispatch = React.useCallback((action: React.ReducerAction<R>) => {
-    const prevState = nextControlledStateRef.current;
+    const currentControlledState = controlledStateRef.current;
 
-    if (isUndefined(prevState)) {
+    if (isUndefined(currentControlledState)) {
       uncontrolledDispatch(action);
       return;
     }
 
-    // in controlled mode, apply `action` to the current controlled state
-    // and only call `onStateChange` if the resulting state has changed
+    // in controlled mode, apply `action` to the current controlled state (or
+    // to the pending state of an earlier action in the same batch) and only
+    // schedule `onStateChange` if the resulting state has changed
+    const prevState = pendingStateRef.current ?? currentControlledState;
     const nextState = reducerRef.current(prevState, action) as S;
 
     if (nextState !== prevState) {
-      nextControlledStateRef.current = nextState;
-      onStateChangeRef.current?.(nextState);
+      pendingStateRef.current = nextState;
+      schedulePendingState();
     }
   }, []);
+
+  React.useEffect(() => {
+    // call `onStateChange` once per render with the final pending state, after
+    // the render that the dispatched actions triggered, matching uncontrolled
+    // mode. Clearing it means the next action is applied to `controlledState`,
+    // so a change the parent did not accept is not carried over
+    const pendingState = pendingStateRef.current;
+    if (isUndefined(pendingState)) return;
+
+    pendingStateRef.current = undefined;
+    onStateChangeRef.current?.(pendingState);
+  }, [pendingStateVersion]);
 
   const hasUncontrolledStateChanged = useHasValueUpdated(
     uncontrolledState,
