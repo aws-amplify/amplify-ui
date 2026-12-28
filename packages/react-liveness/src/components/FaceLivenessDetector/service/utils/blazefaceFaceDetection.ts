@@ -64,6 +64,11 @@ export class BlazeFaceFaceDetection extends FaceDetection {
   }
 
   async detectFaces(videoEl: HTMLVideoElement): Promise<Face[]> {
+    // TensorFlow throws an IndexSizeError when reading a zero-sized frame
+    if (!videoEl.videoWidth || !videoEl.videoHeight) {
+      return [];
+    }
+
     const flipHorizontal = true;
     const predictions = await this._model.estimateFaces(videoEl, {
       flipHorizontal,

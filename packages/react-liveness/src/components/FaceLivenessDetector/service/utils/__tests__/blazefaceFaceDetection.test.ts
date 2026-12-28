@@ -73,7 +73,7 @@ describe('blazefaceFaceDetection', () => {
     (model as any)._model = {
       estimateFaces: mockEstimateFace,
     };
-    const mockVideoElement = jest.fn();
+    const mockVideoElement = { videoWidth: 640, videoHeight: 480 };
     const faces = await model.detectFaces(
       mockVideoElement as unknown as HTMLVideoElement
     );
@@ -88,6 +88,25 @@ describe('blazefaceFaceDetection', () => {
     expect(face.mouth).toStrictEqual([50, 50]);
     expect(face.nose).toStrictEqual([50, 50]);
   });
+
+  it.each([
+    [0, 480],
+    [640, 0],
+  ])(
+    'returns no faces for a %ix%i video frame',
+    async (videoWidth, videoHeight) => {
+      const model = new BlazeFaceFaceDetection();
+      (model as any)._model = {
+        estimateFaces: jest
+          .fn()
+          .mockRejectedValue(new DOMException('', 'IndexSizeError')),
+      };
+
+      await expect(
+        model.detectFaces({ videoWidth, videoHeight } as HTMLVideoElement)
+      ).resolves.toEqual([]);
+    }
+  );
 
   it('loadModels WASM', async () => {
     const model = new BlazeFaceFaceDetection();
