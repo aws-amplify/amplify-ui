@@ -52,6 +52,10 @@
     );
   }
 
+  .amplify-alert--error .amplify-alert__body {
+    overflow-wrap: anywhere;
+  }
+
   [data-amplify-sign-up-errors] {
     @media (max-width: 26rem) {
       font-size: 0.688rem;
