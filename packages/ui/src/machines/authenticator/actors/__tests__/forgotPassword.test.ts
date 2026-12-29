@@ -138,4 +138,38 @@ describe('forgotPasswordActor', () => {
     service.start();
     expect(resendSignUpCodeSpy).toHaveBeenCalled();
   });
+
+  it('accepts matching passwords that end with a space', async () => {
+    const newPassword = 'P@ssw0rd ';
+    const handleForgotPasswordSubmit = jest.fn().mockResolvedValue(undefined);
+    service = interpret(
+      forgotPasswordActor({ services: { handleForgotPasswordSubmit } })
+        .withContext({
+          username: mockUsername,
+          step: 'CONFIRM_RESET_PASSWORD_WITH_CODE',
+          touched: { password: true, confirm_password: true },
+          loginMechanisms: [],
+          socialProviders: undefined,
+        })
+        .withConfig({ actions: { sendUpdate: jest.fn() } })
+    );
+    service.start();
+
+    service.send({
+      type: 'SUBMIT',
+      data: {
+        confirmation_code: mockConfirmationCode,
+        password: newPassword,
+        confirm_password: newPassword,
+      },
+    });
+    await flushPromises();
+
+    expect(service.getSnapshot().context.validationError).toEqual({});
+    expect(handleForgotPasswordSubmit).toHaveBeenCalledWith({
+      confirmationCode: mockConfirmationCode,
+      newPassword,
+      username: mockUsername,
+    });
+  });
 });

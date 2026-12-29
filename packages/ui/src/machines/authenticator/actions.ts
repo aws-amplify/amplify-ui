@@ -231,8 +231,12 @@ const handleInput = assign({
 
 const handleSubmit = assign({
   formValues: (context: AuthActorContext, { data }: AuthEvent) =>
-    // do not trim password
-    trimValues({ ...context['formValues'], ...data }, 'password'),
+    // do not trim password, or confirm_password which is compared with it
+    trimValues(
+      { ...context['formValues'], ...data },
+      'password',
+      'confirm_password'
+    ),
 });
 
 const handleBlur = assign({
