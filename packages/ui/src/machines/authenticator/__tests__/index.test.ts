@@ -1,6 +1,8 @@
 import { interpret } from 'xstate';
 import { setImmediate } from 'timers';
 
+import type { AuthUser } from 'aws-amplify/auth';
+
 import { createAuthenticatorMachine } from '..';
 
 import type { defaultServices } from '../defaultServices';
@@ -630,14 +632,14 @@ describe('authenticator', () => {
   });
 
   it('should handle SIGN_OUT while resolving the current user in idle', async () => {
-    let resolveUser!: (user: unknown) => void;
+    let resolveUser!: (user: AuthUser) => void;
     service = interpret(
       createAuthenticatorMachine()
         .withContext({
           config: {},
           services: {
             getCurrentUser: () =>
-              new Promise((resolve) => {
+              new Promise<AuthUser>((resolve) => {
                 resolveUser = resolve;
               }),
             getAmplifyConfig: () =>
@@ -665,7 +667,7 @@ describe('authenticator', () => {
     expect(service.getSnapshot().value).toStrictEqual({ signOut: 'runActor' });
 
     // exiting `idle` cancels the invoke, the stale user is not applied
-    resolveUser({ username: 'stale-user' });
+    resolveUser({ username: 'stale-user', userId: 'stale-user-id' });
     await flushPromises();
     expect(service.getSnapshot().value).toStrictEqual({ signOut: 'runActor' });
 
@@ -687,7 +689,9 @@ describe('authenticator', () => {
             getCurrentUser: () => {
               calls += 1;
               // reject in `idle`, then hang in `getCurrentUser`
-              return calls === 1 ? Promise.reject() : new Promise(() => {});
+              return calls === 1
+                ? Promise.reject()
+                : new Promise<AuthUser>(() => {});
             },
             getAmplifyConfig: () =>
               Promise.resolve({}) as ReturnType<
