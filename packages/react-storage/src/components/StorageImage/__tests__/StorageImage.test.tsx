@@ -27,6 +27,12 @@ const errorSpy = jest.spyOn(console, 'error').mockImplementation();
 describe('StorageImage', () => {
   beforeEach(() => {
     getUrlSpy.mockClear();
+    // `getUrl` throws synchronously without `Amplify.configure()`, so stub a
+    // default response; tests that need another result override it
+    getUrlSpy.mockResolvedValue({
+      url: new URL(imgURL),
+      expiresAt: new Date(),
+    });
     warnSpy.mockClear();
     onError.mockClear();
     errorSpy.mockClear();
