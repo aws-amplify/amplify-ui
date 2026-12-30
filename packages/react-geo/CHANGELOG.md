@@ -1,5 +1,12 @@
 # @aws-amplify/ui-react-geo
 
+## 3.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`aeaed3a52a977abb206a6e1d05aba74d80691431`](https://github.com/aws-amplify/amplify-ui/commit/aeaed3a52a977abb206a6e1d05aba74d80691431)]:
+  - @aws-amplify/ui-react-core@3.6.9
+
 ## 3.0.1
 
 ### Patch Changes

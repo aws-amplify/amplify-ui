@@ -1,5 +1,12 @@
 # @aws-amplify/ui-test-utils
 
+## 0.1.11
+
+### Patch Changes
+
+- Updated dependencies [[`aeaed3a52a977abb206a6e1d05aba74d80691431`](https://github.com/aws-amplify/amplify-ui/commit/aeaed3a52a977abb206a6e1d05aba74d80691431)]:
+  - @aws-amplify/ui-react-storage@3.18.6
+
 ## 0.1.10
 
 ### Patch Changes
