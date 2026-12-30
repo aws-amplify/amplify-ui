@@ -441,6 +441,11 @@ export function generateBboxFromLandmarks({
 export function estimateIllumination(
   videoEl: HTMLVideoElement
 ): IlluminationState | undefined {
+  // getImageData throws an IndexSizeError for a zero-sized frame
+  if (!videoEl.videoWidth || !videoEl.videoHeight) {
+    return undefined;
+  }
+
   const canvasEl = document.createElement('canvas');
   canvasEl.width = videoEl.videoWidth;
   canvasEl.height = videoEl.videoHeight;

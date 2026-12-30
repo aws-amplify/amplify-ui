@@ -631,11 +631,16 @@ describe('Liveness Helper', () => {
 
   describe('estimateIllumination', () => {
     it('should fail if canvas context is undefined', () => {
-      const mockGetContext = jest.fn().mockReturnValue(undefined);
-      const canvas = context.videoAssociatedParams?.canvasEl!;
-      (canvas as any).getContext = mockGetContext;
-      const videoEl = context.videoAssociatedParams?.videoEl!;
-      expect(() => estimateIllumination(videoEl)).toThrow();
+      jest
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValueOnce(null);
+      const videoEl = {
+        videoWidth: 100,
+        videoHeight: 100,
+      } as HTMLVideoElement;
+      expect(() => estimateIllumination(videoEl)).toThrow(
+        'Cannot find Video Element.'
+      );
     });
 
     it('should return too dark on an empty video element ', () => {
@@ -643,6 +648,17 @@ describe('Liveness Helper', () => {
       Object.defineProperty(videoEl, 'videoWidth', { value: 100 });
       Object.defineProperty(videoEl, 'videoHeight', { value: 100 });
       expect(estimateIllumination(videoEl)).toBe(IlluminationState.DARK);
+    });
+
+    it.each([
+      [0, 480],
+      [640, 0],
+    ])('should return undefined for a %ix%i video frame', (width, height) => {
+      const videoEl = {
+        videoWidth: width,
+        videoHeight: height,
+      } as HTMLVideoElement;
+      expect(estimateIllumination(videoEl)).toBeUndefined();
     });
   });
 

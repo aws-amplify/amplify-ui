@@ -600,12 +600,15 @@ export const livenessMachine = createMachine<LivenessContext, LivenessEvent>(
 
           const recordingStartedTimestamp =
             livenessStreamProvider!.getRecordingStartTimestamp();
+          const recordingTrackDimensions = getTrackDimensions(
+            videoMediaStream!
+          );
 
           context.livenessStreamProvider!.dispatchStreamEvent({
             type: 'sessionInfo',
             data: createSessionStartEvent({
               parsedSessionInformation: parsedSessionInformation!,
-              ...getTrackDimensions(videoMediaStream!),
+              ...recordingTrackDimensions,
               challengeId: challengeId!,
               ovalAssociatedParams: ovalAssociatedParams!,
               recordingStartedTimestamp,
@@ -615,6 +618,7 @@ export const livenessMachine = createMachine<LivenessContext, LivenessEvent>(
           return {
             ...context.videoAssociatedParams,
             recordingStartedTimestamp,
+            recordingTrackDimensions,
           };
         },
       }),
@@ -1385,7 +1389,7 @@ export const livenessMachine = createMachine<LivenessContext, LivenessEvent>(
           livenessStreamProvider,
           videoAssociatedParams,
         } = context;
-        const { videoMediaStream } = videoAssociatedParams!;
+        const { recordingTrackDimensions } = videoAssociatedParams!;
 
         // if not awaited, `getRecordingEndTimestamp` will throw
         await livenessStreamProvider!.stopRecording();
@@ -1397,7 +1401,8 @@ export const livenessMachine = createMachine<LivenessContext, LivenessEvent>(
         livenessStreamProvider!.dispatchStreamEvent({
           type: 'sessionInfo',
           data: createSessionEndEvent({
-            ...getTrackDimensions(videoMediaStream!),
+            // Some browsers no longer report track dimensions at this point
+            ...recordingTrackDimensions!,
             parsedSessionInformation: parsedSessionInformation!,
             challengeId: challengeId!,
             faceMatchAssociatedParams: faceMatchAssociatedParams!,
