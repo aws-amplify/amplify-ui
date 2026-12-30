@@ -23,6 +23,7 @@ import type {
 import {
   getConfirmSignInFormValuesKey,
   getFederatedSignInState,
+  trimConfirmationCode,
 } from './utils';
 
 export interface SignInMachineOptions {
@@ -479,7 +480,11 @@ export function signInActor({ services }: SignInMachineOptions) {
         },
         confirmSignIn({ formValues, step }) {
           const formValuesKey = getConfirmSignInFormValuesKey(step);
-          const { [formValuesKey]: challengeResponse } = formValues;
+          const { [formValuesKey]: rawResponse } = formValues;
+          const challengeResponse =
+            formValuesKey === 'confirmation_code'
+              ? trimConfirmationCode(rawResponse)
+              : rawResponse;
           return services.handleConfirmSignIn({ challengeResponse });
         },
         async handleForceChangePassword({ formValues }) {

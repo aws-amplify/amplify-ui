@@ -4,6 +4,7 @@ import { runValidators } from '../../../validators';
 import actions from '../actions';
 import guards from '../guards';
 import { defaultServices } from '../defaultServices';
+import { trimConfirmationCode } from './utils';
 import type { AuthEvent, ResetPasswordContext } from '../types';
 
 export type ForgotPasswordMachineOptions = {
@@ -178,7 +179,7 @@ export function forgotPasswordActor({
             formValues;
 
           return services.handleForgotPasswordSubmit({
-            confirmationCode,
+            confirmationCode: trimConfirmationCode(confirmationCode),
             newPassword,
             username,
           });
