@@ -21,25 +21,42 @@ export const useStorageURL = ({
   const [url, setURL] = React.useState<string>();
   const hasKeyUpdated = useHasValueUpdated(key);
 
+  // Identifies the latest `getUrl` request. A request whose id no longer
+  // matches is stale and its result is ignored. This is tracked in a ref rather
+  // than through the request effect's cleanup because that effect also re-runs
+  // when `options` or the callbacks change without starting a new request, and
+  // such a re-run must not discard the result of the request still in flight.
+  const requestIdRef = React.useRef(0);
+
+  // invalidate any in-flight request on unmount
+  React.useEffect(
+    () => () => {
+      requestIdRef.current += 1;
+    },
+    []
+  );
+
   React.useEffect(() => {
     if (!hasKeyUpdated) {
       return;
     }
 
-    let ignore = false;
+    requestIdRef.current += 1;
+    const requestId = requestIdRef.current;
+    const isStale = () => requestId !== requestIdRef.current;
 
     const input: Storage.GetUrlInput = { key, options };
 
     Storage.getUrl(input)
       .then(({ url }) => {
-        if (ignore) {
+        if (isStale()) {
           return;
         }
 
         setURL(url.toString());
       })
       .catch((error: Error) => {
-        if (ignore) {
+        if (isStale()) {
           return;
         }
 
@@ -49,10 +66,6 @@ export const useStorageURL = ({
         if (fallbackURL) {
           setURL(fallbackURL);
         }
-
-        return () => {
-          ignore = true;
-        };
       });
   }, [key, options, fallbackURL, onStorageGetError, hasKeyUpdated]);
 
