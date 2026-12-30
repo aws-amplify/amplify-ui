@@ -91,7 +91,9 @@ exports[`SetupEmail renders an error message 1`] = `
           }
           accessible={true}
           autoCapitalize="none"
+          autoCorrect={false}
           editable={true}
+          keyboardType="email-address"
           onBlur={[Function]}
           onChange={[Function]}
           onChangeText={[Function]}
@@ -412,7 +414,9 @@ exports[`SetupEmail renders as expected 1`] = `
           }
           accessible={true}
           autoCapitalize="none"
+          autoCorrect={false}
           editable={true}
+          keyboardType="email-address"
           onBlur={[Function]}
           onChange={[Function]}
           onChangeText={[Function]}
