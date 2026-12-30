@@ -257,6 +257,22 @@ describe('Button test suite', () => {
     expect(button).toHaveTextContent('loading');
   });
 
+  it('should be disabled while loading even if isDisabled is explicitly false', async () => {
+    render(<Button isDisabled={false} isLoading />);
+
+    const button = await screen.findByRole('button');
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass(`${ComponentClassName.Button}--disabled`);
+  });
+
+  it('should be disabled by the disabled attribute even if isDisabled is explicitly false', async () => {
+    render(<Button isDisabled={false} disabled />);
+
+    const button = await screen.findByRole('button');
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass(`${ComponentClassName.Button}--disabled`);
+  });
+
   it('should render Loader correctly if isLoading is set to true', async () => {
     render(<Button loadingText="loading" isLoading />);
 

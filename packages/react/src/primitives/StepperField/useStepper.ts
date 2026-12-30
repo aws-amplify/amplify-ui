@@ -10,8 +10,9 @@ type WheelHandler = React.WheelEventHandler<HTMLInputElement>;
 
 type InputValue = number | string;
 
-interface UseStepper
-  extends Required<Pick<StepperFieldProps, 'step' | 'value'>> {
+interface UseStepper extends Required<
+  Pick<StepperFieldProps, 'step' | 'value'>
+> {
   inputValue: InputValue;
   handleDecrease: ClickHandler;
   handleIncrease: ClickHandler;
@@ -80,11 +81,13 @@ export const useStepper = ({
     ? getCorrectSteppingValue({ min, max, step, value: controlledValue })
     : uncontrolledValue;
 
+  // `||` rather than `??`: an explicit `isDisabled={false}` or
+  // `isReadOnly={false}` must still fall through to the bounds check
   const shouldDisableIncreaseButton =
-    isDisabled ?? isReadOnly ?? value + step > max;
+    !!isDisabled || !!isReadOnly || value + step > max;
 
   const shouldDisableDecreaseButton =
-    isDisabled ?? isReadOnly ?? value - step < min;
+    !!isDisabled || !!isReadOnly || value - step < min;
 
   // This is the exact value to be rendered on screen
   // It could be a string, like '-' or empty string when users clear the input
