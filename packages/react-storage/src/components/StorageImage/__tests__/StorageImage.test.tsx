@@ -311,6 +311,28 @@ describe('StorageImage', () => {
       });
     });
 
+    it('should set image src attribute to fallbackSrc and invoke onGetUrlError when Storage getUrl throws synchronously', async () => {
+      const error = new Error('No AmplifyContext available');
+      getUrlSpy.mockImplementation(() => {
+        throw error;
+      });
+      render(
+        <StorageImage
+          alt="StorageImage"
+          path={path}
+          fallbackSrc={fallbackSrc}
+          onGetUrlError={onError}
+        />
+      );
+      await waitFor(() => {
+        const img = screen.getByRole('img');
+        expect(img).toHaveAttribute('src', fallbackSrc);
+
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(onError).toHaveBeenCalledWith(error);
+      });
+    });
+
     it('should not set image src when Storage getUrl is rejected and no fallbackSrc is specified', async () => {
       getUrlSpy.mockRejectedValue(errorMessage);
       render(
