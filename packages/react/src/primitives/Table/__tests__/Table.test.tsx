@@ -161,6 +161,53 @@ describe('Table primitive', () => {
       expect($footerCell).toHaveClass(ComponentClassName.TableTd);
     });
 
+    it('applies table spans without React warnings', () => {
+      const error = jest.spyOn(console, 'error');
+      try {
+        render(
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell as="th" colspan={2}>
+                  Header
+                </TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell rowspan={3}>Body</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        );
+
+        expect(screen.getByRole('columnheader')).toHaveProperty('colSpan', 2);
+        expect(screen.getByRole('cell')).toHaveProperty('rowSpan', 3);
+        expect(error).not.toHaveBeenCalled();
+      } finally {
+        error.mockRestore();
+      }
+    });
+
+    it('keeps table spans independent of CSS Grid spans', () => {
+      render(
+        <Table>
+          <TableBody>
+            <TableRow>
+              <TableCell rowspan="2" colspan="3" rowSpan={4}>
+                Body
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      );
+
+      const cell = screen.getByRole('cell');
+      expect(cell).toHaveProperty('rowSpan', 2);
+      expect(cell).toHaveProperty('colSpan', 3);
+      expect(cell).toHaveStyle({ gridRow: 'span 4' });
+    });
+
     it('should render a caption with default class name', async () => {
       await setup({ caption: testCaption });
 

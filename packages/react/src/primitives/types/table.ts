@@ -50,13 +50,13 @@ export interface BaseTableCellProps extends BaseViewProps {
    * @description
    * Defines the number of columns spanned by a cell within a <table>
    */
-  colspan?: Pick<React.HTMLProps<HTMLTableCellElement>, 'colSpan'>;
+  colspan?: number | `${number}`;
 
   /**
    * @description
    * Defines the number of rows spanned by a cell within a <table>
    */
-  rowspan?: Pick<React.HTMLProps<HTMLTableCellElement>, 'rowSpan'>;
+  rowspan?: number | `${number}`;
 }
 export type TableCellProps<Element extends ElementType = TableCellElement> =
   PrimitiveProps<BaseTableCellProps, Element>;
