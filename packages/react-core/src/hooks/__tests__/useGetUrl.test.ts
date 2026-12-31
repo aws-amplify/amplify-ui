@@ -168,6 +168,24 @@ describe('useGetUrl', () => {
     });
   });
 
+  it('invokes `onError` when getUrl throws synchronously', async () => {
+    const customError = new Error('No AmplifyContext available');
+    getUrlSpy.mockImplementationOnce(() => {
+      throw customError;
+    });
+
+    const { result } = renderHook(() => useGetUrl(PATH_INPUT));
+
+    expect(getUrlSpy).toHaveBeenCalledWith({ path: PATH_INPUT.path });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+      expect(result.current.url).toBe(undefined);
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onError).toHaveBeenCalledWith(customError);
+    });
+  });
+
   it('does not call `onError` if it is not a function', async () => {
     const customError = new Error('Something went wrong');
 

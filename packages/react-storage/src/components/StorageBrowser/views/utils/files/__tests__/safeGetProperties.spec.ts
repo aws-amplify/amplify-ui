@@ -1,7 +1,7 @@
-import { getProperties } from 'aws-amplify/storage';
+import { getProperties } from '../../../../storage-internal';
 import { safeGetProperties } from '../safeGetProperties';
 
-jest.mock('aws-amplify/storage');
+jest.mock('../../../../storage-internal');
 
 const mockGetProperties = getProperties as jest.MockedFunction<
   typeof getProperties
@@ -14,7 +14,7 @@ describe('safeGetProperties', () => {
 
   it('passes full input parameters to getProperties', async () => {
     const mockResult = {
-      key: 'test.jpg',
+      path: 'test.jpg',
       contentType: 'image/jpeg',
       size: 1024,
       lastModified: new Date(),
@@ -54,7 +54,7 @@ describe('safeGetProperties', () => {
 
   it('handles minimal input parameters', async () => {
     const mockResult = {
-      key: 'test.jpg',
+      path: 'test.jpg',
       contentType: 'image/jpeg',
       size: 1024,
       lastModified: new Date(),
@@ -71,7 +71,7 @@ describe('safeGetProperties', () => {
 
   it('preserves all options in the call', async () => {
     const mockResult = {
-      key: 'test.jpg',
+      path: 'test.jpg',
       contentType: 'image/jpeg',
       size: 1024,
       lastModified: new Date(),

@@ -34,7 +34,11 @@ export default function useGetUrl(input: UseGetUrlInput): UseGetUrlOutput {
     const { onError, ...getUrlInput } = input;
     let ignore = false;
 
-    (getUrl as GetUrl)(getUrlInput)
+    // `async` turns a synchronous throw from `getUrl` into a rejection, so it
+    // reaches `.catch` below
+    const fetchUrl = async () => (getUrl as GetUrl)(getUrlInput);
+
+    fetchUrl()
       .then((response) => {
         if (ignore) {
           return;

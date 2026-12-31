@@ -8,18 +8,12 @@ import { SignInMachineOptions, signInActor } from '../signIn';
 const flushPromises = () => new Promise(setImmediate);
 
 let service;
-const mockHandleSignIn = jest.fn(async () => Promise.resolve) as unknown as ({
-  username,
-  password,
-}: {
-  username: string;
-  password: string;
-}) => Promise<AuthModule.SignInOutput>;
+const mockHandleSignIn = jest.fn(
+  async () => Promise.resolve
+) as unknown as typeof AuthModule.signIn;
 const mockHandleConfirmSignIn = jest.fn(
   async () => Promise.resolve
-) as unknown as (
-  input: AuthModule.ConfirmSignInInput
-) => Promise<AuthModule.ConfirmSignInOutput>;
+) as unknown as typeof AuthModule.confirmSignIn;
 const mockUsername = 'test';
 const mockPassword = 'test';
 const mockUserId = '1234';

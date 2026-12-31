@@ -92,6 +92,25 @@ describe('utils', () => {
       expect(parseAccessGrantLocation(location)).toStrictEqual(expected);
     });
 
+    it('carries the owner accountId onto a cross-account location', () => {
+      const location: AccessGrantLocation = {
+        permission: 'READ',
+        scope: `s3://${bucket}/*`,
+        type: 'BUCKET',
+        ownerAccountId: '111122223333',
+      };
+      const expected: LocationData = {
+        bucket,
+        id,
+        prefix: '',
+        permissions: ['get', 'list'],
+        type: 'BUCKET',
+        ownerAccountId: '111122223333',
+      };
+
+      expect(parseAccessGrantLocation(location)).toStrictEqual(expected);
+    });
+
     it('parses a PREFIX location as expected', () => {
       const location: AccessGrantLocation = {
         permission: 'WRITE',
