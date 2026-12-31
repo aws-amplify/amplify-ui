@@ -6,32 +6,20 @@ export const SpanExample = () => (
       <TableRow>
         <TableCell />
         <TableCell />
-        <TableCell
-          // @ts-ignore // IGNORE
-          colspan="2"
-        />
+        <TableCell colspan="2" />
       </TableRow>
       <TableRow>
-        <TableCell
-          // @ts-ignore // IGNORE
-          rowspan="3"
-        />
+        <TableCell rowspan="3" />
         <TableCell />
         <TableCell />
-        <TableCell
-          // @ts-ignore // IGNORE
-          rowspan="3"
-        />
+        <TableCell rowspan="3" />
       </TableRow>
       <TableRow>
         <TableCell />
         <TableCell />
       </TableRow>
       <TableRow>
-        <TableCell
-          // @ts-ignore // IGNORE
-          colspan="3"
-        />
+        <TableCell colspan="3" />
       </TableRow>
     </TableBody>
   </Table>

@@ -2,11 +2,23 @@ import * as React from 'react';
 import { useStyles } from '../shared/styleUtils';
 import { primitiveWithForwardRef } from '../utils/primitiveWithForwardRef';
 import type {
+  BaseTableCellProps,
   BaseViewProps,
   ForwardRefPrimitive,
   Primitive,
   ViewProps,
 } from '../types';
+
+const normalizeTableCellSpans = (
+  as: React.ElementType,
+  props: Partial<BaseViewProps>
+) => {
+  if (as !== 'td' && as !== 'th') return props;
+
+  // Map table spans after useStyles has consumed rowSpan for CSS Grid.
+  const { colspan, rowspan, ...rest }: BaseTableCellProps = props;
+  return { colSpan: colspan, rowSpan: rowspan, ...rest };
+};
 
 const ViewPrimitive: Primitive<ViewProps, 'div'> = (
   {
@@ -32,7 +44,7 @@ const ViewPrimitive: Primitive<ViewProps, 'div'> = (
       ref,
       inert: inert ? '' : null,
       style: propStyles,
-      ...nonStyleProps,
+      ...normalizeTableCellSpans(as, nonStyleProps),
     },
     children
   );
