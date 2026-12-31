@@ -1,5 +1,4 @@
 import type { AmplifyContext } from '@aws-amplify/core';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import {
   createAmplifyContext,
   getGlobalContext,

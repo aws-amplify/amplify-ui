@@ -57,6 +57,7 @@
     "@zip.js/zip.js": "^2.7.53"
   },
   "peerDependencies": {
+    "@aws-amplify/core": "^6.19.3",
     "aws-amplify": "^6.22.3",
     "react": "^16.14 || ^17 || ^18 || ^19",
     "react-dom": "^16.14 || ^17 || ^18 || ^19"
